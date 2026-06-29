@@ -1481,7 +1481,11 @@ function enter (value,type,sort,s2) {//typeが0なら路線の変更、１なら
     return {
         fst:[[temp.sf[0][0],temp.sf[0][1]],[data2[0].sta[0][0],data2[0].sta[0][1]]],
         fin:[[temp.sf[1][0],temp.sf[1][1]],[data2.at(-1).sta.at(-1)[0],data2.at(-1).sta.at(-1)[1]]],
+        kiro:temp.c.kiro,
+        skiro:temp.sres[0],
+        akiro:customround(temp.c.kiro[0][0] + temp.c.kiro[0][1] + temp.sres[0]),
         fare:temp.res,
+        sfare:temp.sres[1];
         kana:analy.cre(),
         via:exp.keiyu(),
         info:[...new Array(info.v.length)].map((_,ir) => info.v[ir][1]),
@@ -2049,7 +2053,10 @@ function calc (m) {
                                     data2[i + 1].sta3 = JSON.parse(JSON.stringify(data2[i + 1].sta));
                                     temp.toukachange = true;
                                     data2[i + 1].sta = JSON.parse(JSON.stringify(data2[i + 1].sta.slice(i3, data2[i + 1].sta.length)));
-                                    if (data2[i + 1].sta.length == 1) data2[i + 1].sta.push(data2[i + 1].sta[0]);//山科着の場合
+                                    if (data2[i + 1].sta.length == 1) {
+                                        data2[i + 1].sta.push(data2[i + 1].sta[0]);//山科着の場合
+                                        data2[i + 1].sta[0][6] = 342;
+                                    }
                                     break;
                                 }
                             } data2[i].hkana = "ホクリ,541409,コセイ";
@@ -4210,7 +4217,9 @@ let sc = {};
 let re = [];
 sc.f = (v,m) => {
     re = [];
+    if(v.length > 10000) return {}; //あまりに長い場合は処理しない
     if (Array.isArray(v) == false) v = v.split(/・|ー|、/g);
+    if (v.length > 100) v.length = 100; //最大個数を100個に制限
     toho:for (let i = 0;i < v.length;i++) {
         for (let i2 = 0;i2 < temp.haifun.length;i2++) {
             temp.hai2 = temp.haifun[i2].split(/・|ー/);
