@@ -18,10 +18,10 @@ let doument = {};
 app.get('/f', (req, res) => {
     //analy.f("奥新川","笈川","センサ-トウホ-ハンサ",1);
     try {
-        if (req.query.t == "0") sets.dst = false;
+        if (req.query.k == "0") sets.dst = false;
         else sets.dst = true;
         settype(req.query.t ?? "0p000111");
-        analy.f(req.query.fst,req.query.fin,req.query.kana,1);
+        analy.f(req.query.fst,req.query.fin,req.query.kana ?? "",1);
         res.status(200).json(calc4(1));
     } catch (e) {
         console.error(e);
