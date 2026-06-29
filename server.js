@@ -1485,7 +1485,7 @@ function enter (value,type,sort,s2) {//typeが0なら路線の変更、１なら
         skiro:temp.sres[0],
         akiro:customround(temp.c.kiro[0][0] + temp.c.kiro[0][1] + temp.sres[0]),
         fare:temp.res,
-        sfare:temp.sres[1];
+        sfare:temp.sres[1],
         kana:analy.cre(),
         via:exp.keiyu(),
         info:[...new Array(info.v.length)].map((_,ir) => info.v[ir][1]),
