@@ -31,10 +31,26 @@ app.get("/sht", async (req, res) => {
                 error: "need url param"
             });
         }
+        // URL をパースしてドメインチェック
+    let parsed;
+    try {
+      parsed = new URL(longUrl);
+    } catch {
+      return res.status(400).json({
+        error: "400",
+        time: new Date().toISOString()
+      });
+    }
+
+    if (parsed.hostname !== "tatebori.static.jp") {
+      return res.status(400).json({
+        error: "400"
+      });
+    }
         // URLを安全にエンコード（大量のクエリパラメータ対応）
         const encoded = encodeURIComponent(longUrl);
         // x.gd API
-        const api = `https://x.gd/create.php?format=json&url=${encoded}&key=a676a79bb66746ce2a3f24adc01cbf95`;
+        const api = `https://xgd.io/V1/shorten?url=${encoded}&key=a676a79bb66746ce2a3f24adc01cbf95`;
         const response = await fetch(api);
         const data = await response.json();
         if (data.shorturl) {
