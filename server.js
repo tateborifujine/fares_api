@@ -1,4 +1,5 @@
 import express from 'express';
+import cors from 'cors';
 const app = express();
 const PORT = process.env.PORT || 3000;
 /*let a1 = new Array(100);
@@ -9,6 +10,7 @@ a1[3] = require("./d2.js");
 a1[4] = require("./main.js");*/
 import { sta,cr,data } from './data.js';
 import {tfare,tfaren} from "./tfare.js";
+app.use(cors());
 // JSON形式のリクエストボディを解析するための設定
 app.use(express.json());
 let window = {};
@@ -47,20 +49,23 @@ app.get('/1572', (req, res) => { //近郊区間内最短経路導出
 });
 
 app.get('/auto', (req, res) => { //経路自動案内
-    try {
+    res.status(500).json({error: "現在本機能は提供しておりません。",time: new Date().toISOString()});
+    /*try {
         auto.r4 = [];
         auto.f.ex3(req.query.fst,req.query.fin,req.query.via || "");
         res.status(200).json({r:auto.r4,time:new Date().toISOString()});
     } catch (e) {
         console.error(e);
         res.status(500).json({error: e.message,time: new Date().toISOString()})
-    }
+    }*/
+});
+app.get((req, res) => { //404Error
+    res.status(404).json({error: "404 Not Found",time: new Date().toISOString()});
 });
 // サーバーの起動
 app.listen(PORT, () => {
     console.log(`サーバーが起動しました！ URL: http://localhost:${PORT}`);
 });
-
 //henkan.js
 let henkan = {};
 henkan.yure = [//表記ゆれ、愛称
