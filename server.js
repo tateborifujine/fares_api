@@ -59,7 +59,7 @@ app.get('/auto', (req, res) => { //経路自動案内
         res.status(500).json({error: e.message,time: new Date().toISOString()})
     }*/
 });
-app.get("*", (req, res) => { //404Error
+app.use((req, res) => { //404Error
     res.status(404).json({error: "404 Not Found",time: new Date().toISOString()});
 });
 // サーバーの起動
