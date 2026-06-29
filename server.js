@@ -2,12 +2,58 @@ import express from 'express';
 import cors from 'cors';
 const app = express();
 const PORT = process.env.PORT || 3000;
-/*let a1 = new Array(100);
-a1[0] = require("./data.js");
-a1[1] = require("./tfare.js");
-a1[2] = require("./henkan.js");
-a1[3] = require("./d2.js");
-a1[4] = require("./main.js");*/
+
+import rateLimit from "express-rate-limit";
+// 1分あたり12回
+const perMinute = rateLimit({
+  windowMs: 60 * 1000,
+  max: 12,
+  message: {
+    error: "429"
+  }
+});
+
+// 1時間あたり250回
+const perHour = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 250,
+  message: {
+    error: "429"
+  }
+});
+
+// 大量のクエリパラメータ付きURLを短縮するAPI
+app.get("/sht", async (req, res) => {
+    try {
+        const longUrl = req.query.url;
+        if (!longUrl) {
+            return res.status(400).json({
+                error: "need url param"
+            });
+        }
+        // URLを安全にエンコード（大量のクエリパラメータ対応）
+        const encoded = encodeURIComponent(longUrl);
+        // x.gd API
+        const api = `https://x.gd/create.php?format=json&url=${encoded}&key=a676a79bb66746ce2a3f24adc01cbf95`;
+        const response = await fetch(api);
+        const data = await response.json();
+        if (data.shorturl) {
+            return res.status(200).json({
+                url: data.shorturl
+            });
+        }
+        return res.status(500).json({
+            error: data.errormessage || "短縮に失敗しました",
+            time: new Date().toISOString()
+        });
+    } catch (e) {
+        console.error(e);
+        return res.status(500).json({
+            error: "500"
+        });
+    }
+});
+
 import { sta,cr,data } from './data.js';
 import {tfare,tfaren} from "./tfare.js";
 app.use(cors());
@@ -1498,6 +1544,7 @@ function enter (value,type,sort,s2) {//typeが0なら路線の変更、１なら
         info:[...new Array(info.v.length)].map((_,ir) => info.v[ir][1]),
         valid:f.valid(),
         ptype:[ptype,ptmap3[ptype]],
+        dup:temp.dup,
         time: new Date().toISOString()
     } //analy.f("奥新川","笈川","センサ-トウホ-ハンサ",1);calc4(1)
 } 
