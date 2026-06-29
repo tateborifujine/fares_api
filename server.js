@@ -72,7 +72,10 @@ app.get("/sht", async (req, res) => {
 
 import { sta,cr,data } from './data.js';
 import {tfare,tfaren} from "./tfare.js";
-app.use(cors());
+app.use(cors({
+  origin: "*",
+  methods: ["GET"]
+}));
 // JSON形式のリクエストボディを解析するための設定
 app.use(express.json());
 let window = {};
