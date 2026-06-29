@@ -628,7 +628,11 @@ for (let i = 0;i < sta.alltkana.length;i++) {
             temp.fin.d = JSON.parse(JSON.stringify(temp.i70[1]));
             temp.fin.l.push(sta.allkana2[i]);
         }
-    } temp.i71 = getIsDuplicate(temp.fst.l,temp.fin.l);
+    } let dst3 = dst(temp.fst.d[0],temp.fin.d[0]);
+    if (dst3.lines.length > 0) {
+        return dst3.lines.join('-');
+    }
+    temp.i71 = getIsDuplicate(temp.fst.l,temp.fin.l);
     if (temp.i71.length > 0) return temp.i71[0];
     else {
         for (let i = 0;i < temp.fst.l.length;i++) temp.fst.l2[temp.fst.l[i]] = sta.kana[temp.fst.l[i]].sta.filter((e) => e[3] !== false && Array.isArray(e[3]));
