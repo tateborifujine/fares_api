@@ -59,7 +59,7 @@ app.get('/auto', (req, res) => { //経路自動案内
         res.status(500).json({error: e.message,time: new Date().toISOString()})
     }*/
 });
-app.get((req, res) => { //404Error
+app.get("*", (req, res) => { //404Error
     res.status(404).json({error: "404 Not Found",time: new Date().toISOString()});
 });
 // サーバーの起動
@@ -1494,6 +1494,7 @@ function enter (value,type,sort,s2) {//typeが0なら路線の変更、１なら
         kana:analy.cre(),
         via:exp.keiyu(),
         info:[...new Array(info.v.length)].map((_,ir) => info.v[ir][1]),
+        valid:f.valid(),
         ptype:[ptype,ptmap3[ptype]],
         time: new Date().toISOString()
     } //analy.f("奥新川","笈川","センサ-トウホ-ハンサ",1);calc4(1)
