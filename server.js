@@ -22,6 +22,15 @@ const perHour = rateLimit({
   }
 });
 
+
+import { sta,cr,data } from './data.js';
+import {tfare,tfaren} from "./tfare.js";
+app.use(cors({
+  origin: "*",
+  methods: ["GET"]
+}));
+// JSON形式のリクエストボディを解析するための設定
+app.use(express.json());
 // 大量のクエリパラメータ付きURLを短縮するAPI
 app.get("/sht", async (req, res) => {
     try {
@@ -69,15 +78,6 @@ app.get("/sht", async (req, res) => {
         });
     }
 });
-
-import { sta,cr,data } from './data.js';
-import {tfare,tfaren} from "./tfare.js";
-app.use(cors({
-  origin: "*",
-  methods: ["GET"]
-}));
-// JSON形式のリクエストボディを解析するための設定
-app.use(express.json());
 let window = {};
 let doument = {};
 app.get('/f', (req, res) => {
