@@ -101,7 +101,7 @@ app.get('/code', (req, res) => {
         res.status(500).json({error: e.message,time: new Date().toISOString()})
     }
 });
-app.get('/1572', (req, res) => { //近郊区間内最短経路導出
+app.get('/k1572', (req, res) => { //近郊区間内最短経路導出
     try {
         let stas = [req.query.fst,req.query.fin];
         if (req.query.fst.toString().types() != 0) stas[0] = sc.f(req.query.fst,0);
@@ -3432,7 +3432,10 @@ function calc (m) {
 });let analy = {};
 temp.haifun = ["サッポロビール庭園","ガーラ湯沢","万座・鹿沢口","上越国際スキー場前","岩原スキー場前","高輪ゲートウェイ","広川ビーチ","ユニバーサルシティ","ラベンダー畑","バルーンさが","南三陸町役場・病院前","呉ポートピア","鈴鹿サーキット稲生","鹿島サッカースタジアム","東京テレポート","品川シーサイド","東武ワールドスクウェア"];//ハイフンあるいは中黒入りの駅名対策
 analy.f = (fst,fin,v,m,h,yosan_tf) => { //mが0ならselect操作あり、1ならselect操作なし
-    if (yosan_tf == void 0) yosan_tf = true;
+    if (v.toString().length > 30000) {
+        data2 = [];
+        return false;
+    } if (yosan_tf == void 0) yosan_tf = true;
     if (m == 0) {
         /*while (1 < document.getElementsByClassName("line").length) document.getElementsByClassName("line")[1].remove()
         while (document.getElementsByClassName("sta").length) document.getElementsByClassName("sta")[0].remove();*/;
