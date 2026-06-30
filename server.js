@@ -621,6 +621,7 @@ for (let i = 0;i < sta.alltkana.length;i++) {
   return [...arr1, ...arr2].filter(item => arr1.includes(item) && arr2.includes(item));
 };henkan.space = (fst,fin) => {
     let dst3 = auto.f.ex4(fst,fin);
+    console.log(dst3);
     if (dst3.length > 0) {
         return dst3.join('-');
     }
@@ -3752,8 +3753,9 @@ analy.f2 = (v,m) => {
     let data22 = [];
     temp.d2 = {i:[]};
     let st1 = "";
+    console.log(v[0],v);
     for (let i = 1;i < v.length;i += 2) {
-        //console.log(i,v[i]);
+        console.log(i,v[i]);
         let data23,data24;
         let v2 = ((i - i % 2) * 0.5 + 1);
         let st2,st3;
@@ -4812,10 +4814,11 @@ auto.f.ex4 = (fst, fin) => { //近郊区間内完結用
             calc2(1);
             if (temp.dup) auto.t.ds[i] = 9999999999;
             else auto.t.ds[i] = temp.res;
-        } return auto.dstr[minindex(auto.t.ds)].split("-");
+        } console.log(minindex(auto.t.ds));
+        return auto.dstr[minindex(auto.t.ds)].split("-");
     }
     return [];
-};
+};//auto.f.ex4("石岡","大洗")
 function minindex(arr) {
   return arr.length ? arr.indexOf(Math.min(...arr)) : 0; //おかしいなら0を回答
 }
