@@ -4806,7 +4806,7 @@ auto.f.ex4 = (fst, fin) => { //近郊区間内完結用
         if (auto.dstr.length == 1) return auto.dstr[0].split("-");
         auto.t.ds = new Array(auto.dstr.length);
         for (let i = 0;i < auto.dstr.length;i++) {
-            analy.f2(`${stas[0]}-${auto.dstr[i].join("-")}-${stas[1]}`,1);
+            analy.f2(`${stas[0]}-${auto.dstr[i]}-${stas[1]}`,1);
             calc2(1);
             if (temp.dup) auto.t.ds[i] = 9999999999;
             else auto.t.ds[i] = temp.res;
