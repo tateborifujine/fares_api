@@ -4804,6 +4804,7 @@ auto.f.ex4 = (fst, fin) => { //近郊区間内完結用
             }
         } //auto.f.view(stas[0],stas[1],auto.dstr);
         if (auto.dstr.length == 1) return auto.dstr[0].split("-");
+        else if (auto.dstr.length == 0) return [];
         auto.t.ds = new Array(auto.dstr.length);
         for (let i = 0;i < auto.dstr.length;i++) {
             console.log(`${stas[0]}-${auto.dstr[i]}-${stas[1]}`);
@@ -4811,11 +4812,10 @@ auto.f.ex4 = (fst, fin) => { //近郊区間内完結用
             calc2(1);
             if (temp.dup) auto.t.ds[i] = 9999999999;
             else auto.t.ds[i] = temp.res;
-        } return auto.dstr[minindex(auto.t.ds)].split("-");
+        } return (`${stas[0]}-${auto.dstr[minindex(auto.t.ds)]}-${stas[1]}`).split("-");
     }
     return [];
 };
-auto.f.ex4("石岡","新鉾田");
 function minindex(arr) {
   return arr.length ? arr.indexOf(Math.min(...arr)) : 0; //おかしいなら0を回答
 }
