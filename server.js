@@ -3500,7 +3500,9 @@ analy.f = (fst,fin,v,m,h,yosan_tf) => { //mが0ならselect操作あり、1な�
         while (document.getElementsByClassName("sta").length) document.getElementsByClassName("sta")[0].remove();*/;
     } [data2,temp.co] = [[],[]];
     if (h != false) v = henkan.f(v,fst,fin);//カナコードに変換（簡易的だが）
+    console.log(v)
     v += `-${fin}`;
+    console.log(v)
     temp.co2 = v.replace(/\s+/g, "").split(/[-ー]/);
     if (temp.co2[temp.co2.length - 2].toString().length == 5 && temp.co2[temp.co2.length - 2].toString().charAt(4) == "B") temp.co2.splice(temp.co2.length - 2,1);
     if ((m == 0 || m == undefined) && fst == "" && fin == "" && temp.co2.length == 2) {
