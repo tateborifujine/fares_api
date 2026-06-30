@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import fetch from "node-fetch";
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -1537,8 +1538,28 @@ function enter (value,type,sort,s2) {//typeが0なら路線の変更、１なら
     }
     if (m != 1 && k114.t2.tf) display(temp.res, temp.c.kiro, temp.sres[0]);
     return temp.res;
-} function calc4 (m) { //DOMからの発火用（ただし、mが0なら違う）
-    if (sets.dst && data2.length > 0 && data2.at(-1).sta.length > 1 && isAllowedSection(data2[0].sta[0][6]) && isAllowedSection(data2.at(-1).sta.at(-2)[6])) {
+} 
+let tokuc = [130124,231035,440101,440101,440114,530116,610130,610145,800613,910106,910127];
+        function dsts (fst,fin) {
+            let dst9 = {lines:[],s1:0};
+            for (let i = 0;i < data2.length;i++) {
+                if (data2[i].line.typec() == 2) {
+                    if (dst9.s1 == i);
+                    else {
+                        let dst8 = dst((fst == void 0 || dst9.s1 > 0) ? data2[dst9.s1].sta[0][0] : fst,data2[i - 1].sta.at(-1)[0]);
+                        dst9.lines.push((fst == void 0 || dst9.s1 > 0) ? data2[dst9.s1].sta[0][0] : fst,...dst8.lines,data2[i - 1].sta.at(-1)[0]);
+                    } if (i == 0) dst9.lines.push((fst == void 0) ? data2[0].sta[0][0] : fst);
+                    dst9.lines.push(data2[i].line);
+                    if (data2.length - 1 == i) dst9.lines.push((fin == void 0) ? data2[i].sta.at(-1)[0] : fin);
+                    else dst9.s1 = i + 1;
+                } else if (data2.length - 1 == i) {
+                    let dst8 = dst((fst == void 0 || dst9.s1 > 0) ? data2[dst9.s1].sta[0][0] : fst,(fin == void 0) ? data2[i].sta.at(-1)[0] : fin);
+                    dst9.lines.push((fst == void 0 || dst9.s1 > 0) ? data2[dst9.s1].sta[0][0] : fst,...dst8.lines,(fin == void 0) ? data2[i].sta.at(-1)[0] : fin);
+                }
+            } return dst9.lines;
+        }
+function calc4 (m) { //DOMからの発火用（ただし、mが0なら違う）
+    /*if (sets.dst && data2.length > 0 && data2.at(-1).sta.length > 1 && isAllowedSection(data2[0].sta[0][6]) && isAllowedSection(data2.at(-1).sta.at(-2)[6])) {
         calc2(m);
         if (temp.c.flag[5]) {
             let dst2 = dst(data2[0].sta[0][0],data2.at(-1).sta.at(-1)[0]);
@@ -1553,7 +1574,44 @@ function enter (value,type,sort,s2) {//typeが0なら路線の変更、１なら
                 if (m != 1) info.display();
             }
             }
-    } else calc2(m);
+    } else calc2(m);*/
+            if (sets.dst && data2.length > 0 && data2.at(-1).sta.length > 1) {
+                calc2(m);
+                if (temp.c.flag[5]) {
+                    let dst9 = {lines:dsts()};
+                    if (dst9.lines.length > 0) {
+                        temp.dst = JSON.stringify(data2);
+                        analy.f2(dst9.lines,1);
+                        calc2(m);
+                        if (temp.sf[0][2] < 20) {
+                            let dst2 = dsts(tokuc[temp.sf[0][2]],data2.at(-1).sta.at(-1)[0]);
+                            analy.f2(dst2,1);
+                            calc2(m);
+                            if (temp.sf[0][2] > 30 || (temp.sf[0][2] == 2 && data2[0].sta[0][7][0] == 3)) {
+                                let taneki2 = taneki[0];
+                                taneki[0] = true;
+                                analy.f2(dst9.lines,1);
+                                calc2(m);
+                                taneki[0] = taneki2;
+                            }
+                        } else if (temp.sf[1][2] < 20) {
+                            let dst2 = dsts(data2[0].sta[0][0],tokuc[temp.sf[1][2]]);
+                            analy.f2(dst2,1);
+                            calc2();
+                            if (temp.sf[1][2] > 30 || (temp.sf[1][2] == 2 && data2.at(-1).sta.at(-1)[7][0] == 3)) {
+                                let taneki2 = taneki[1];
+                                taneki[1] = true;
+                                analy.f2(dst9.lines,1);
+                                calc2(m);
+                                taneki[1] = taneki2;
+                            }
+                        }
+                        data2 = JSON.parse(temp.dst);
+                        info.add(0,"近郊区間/最短経路自動補正");
+                        if (m != 1)info.display();
+                    }
+                 }
+            } else calc2(m);
     return {
         fst:[[temp.sf[0][0],temp.sf[0][1]],[data2[0].sta[0][0],data2[0].sta[0][1]]],
         fin:[[temp.sf[1][0],temp.sf[1][1]],[data2.at(-1).sta.at(-1)[0],data2.at(-1).sta.at(-1)[1]]],
@@ -3554,28 +3612,28 @@ analy.f = (fst,fin,v,m,h,yosan_tf) => { //mが0ならselect操作あり、1な�
         } */else if (temp.co2[i] == "スペー" && i + 2 < temp.co2.length && temp.co2[i + 1] == "スワ" && temp.co2[i + 2] == "ルド") {
             temp.co2[i] = "スペースワールド";
             temp.co2.splice(i + 1, 2);
-        } if (sta.allskana2.includes(temp.co2[i].toString())) {
-            //console.log(JSON.parse(JSON.stringify(temp.co2)),JSON.parse(JSON.stringify(temp.co)));
-            if (i > 0 && temp.co2[i - 1].toString().types() == 3 && ((temp.co2.length - 1 > i && sta.allskana2.includes(temp.co2[i + 1].toString()) && sta.skana2[temp.co2[i]].code == sta.skana2[temp.co2[i + 1]].code)/* || temp.co2.length - 1 == i*/)) {
-                temp.co2.splice(i,1,sta.skana2[temp.co2[i].toString()].sta.toString(),sta.skana2[temp.co2[i].toString()].code);
-                temp.co.push(temp.co2[i]);
-                i++;
-            } else if (temp.co2.length > i + 1 && temp.co2[i + 1].toString().types() == 3 && 0 < i && sta.allskana2.includes(temp.co2[i - 1].toString()) && sta.skana2[temp.co2[i]].code == sta.skana2[temp.co2[i - 1]].code) {
-                temp.co2.splice(i,1,sta.skana2[temp.co2[i].toString()].sta.toString());
-            } else if (i == 0 && temp.co2.length > 0) {
-                if (temp.co2[1].toString().types() == 3) temp.co2.splice(0,1,sta.skana2[temp.co2[i].toString()].code,sta.skana2[temp.co2[i].toString()].sta.toString());
-                else{ 
-                    if (temp.co2[1].length == 5 && temp.co2[1].charAt(4) == 'B') temp.co2[1] = temp.co2[1].substring(0,4);
-                    temp.i26 = sta.skana[sta.skana2[temp.co2[i].toString()].code].sta.find((e) => (e[0] == temp.co2[1] || e[1] == temp.co2[1] || e[2] == temp.co2[1] || e[6] == temp.co2[1]));
-                    /*if (temp.i26 == void 0 && temp.co2.length > i + 2 && temp.co2[i + 2].toString().types() == 3) {
-                        temp.i26 = sta.kana[temp.co2[i + 2]].sta.find((e) => e[3].includes(temp.co2[i].toString()));
-                        temp.co2.splice(0,2,sta.skana2[temp.co2[i].toString()].code,sta.skana2[temp.co2[i].toString()].sta.toString());
-                    } */if (temp.i26 != void 0 && (temp.i26[0] == sta.skana2[temp.co2[i].toString()].sta.toString() || temp.i26[6] == sta.skana2[temp.co2[i].toString()].sta.toString())) {
-                        temp.co2.splice(0,2,sta.skana2[temp.co2[i].toString()].code,sta.skana2[temp.co2[i].toString()].sta.toString());
-                    } else {
-                        temp.co2[0] = sta.skana2[temp.co2[i].toString()].code;
-                    }
-                }
+        }if (sta.allskana2.includes(temp.co2[i].toString())) {
+                    //console.log(JSON.parse(JSON.stringify(temp.co2)),JSON.parse(JSON.stringify(temp.co)));
+                    if (i > 0 && temp.co2[i - 1].toString().types() == 3 && ((temp.co2.length - 1 > i && sta.allskana2.includes(temp.co2[i + 1].toString()) && sta.skana2[temp.co2[i]].code == sta.skana2[temp.co2[i + 1]].code)/* || temp.co2.length - 1 == i*/)) {
+                        temp.co2.splice(i,1,sta.skana2[temp.co2[i].toString()].sta,sta.skana2[temp.co2[i].toString()].code);
+                        temp.co.push(temp.co2[i]);
+                        i++;
+                    } else if (temp.co2.length > i + 1 && temp.co2[i + 1].toString().types() == 3 && 0 < i && sta.allskana2.includes(temp.co2[i - 1].toString()) && sta.skana2[temp.co2[i]].code == sta.skana2[temp.co2[i - 1]].code) {
+                        temp.co2.splice(i,1,sta.skana2[temp.co2[i].toString()].sta);
+                    } else if (i == 0 && temp.co2.length > 0) {
+                        if (temp.co2[1].toString().types() == 3) temp.co2.splice(0,1,sta.skana2[temp.co2[i].toString()].code,sta.skana2[temp.co2[i].toString()].sta);
+                        else{ 
+                            if (temp.co2[1].length == 5 && temp.co2[1].charAt(4) == 'B') temp.co2[1] = temp.co2[1].substring(0,4);
+                            temp.i26 = sta.skana[sta.skana2[temp.co2[i].toString()].code].sta.find((e) => (e[0] == temp.co2[1] || e[1] == temp.co2[1] || e[2] == temp.co2[1] || e[6] == temp.co2[1]));
+                            /*if (temp.i26 == void 0 && temp.co2.length > i + 2 && temp.co2[i + 2].toString().types() == 3) {
+                                temp.i26 = sta.kana[temp.co2[i + 2]].sta.find((e) => e[3].includes(temp.co2[i].toString()));
+                                temp.co2.splice(0,2,sta.skana2[temp.co2[i].toString()].code,sta.skana2[temp.co2[i].toString()].sta);
+                            } */if (temp.i26 != void 0 && (temp.i26[0] == sta.skana2[temp.co2[i].toString()].sta.toString() || temp.i26[6] == sta.skana2[temp.co2[i].toString()].sta.toString())) {
+                                temp.co2.splice(0,2,sta.skana2[temp.co2[i].toString()].code,sta.skana2[temp.co2[i].toString()].sta);
+                            } else {
+                                temp.co2[0] = sta.skana2[temp.co2[i].toString()].code;
+                            }
+                        }
             } else if (i == temp.co2.length - 2 && temp.co2.length > 2) {
                 if (temp.co2[temp.co2.length - 3].toString().types() == 3) temp.co2.splice(i,1,sta.skana2[temp.co2[i].toString()].sta.toString(),sta.skana2[temp.co2[i].toString()].code);
                 else temp.co2.splice(i - 1,2,sta.skana2[temp.co2[i].toString()].sta.toString(),sta.skana2[temp.co2[i].toString()].code);
@@ -4349,7 +4407,7 @@ sc.f = (v,m) => {
 let atem = {tl:{},atm:false};
 let auto = { d: [], f: { box: {} }, t: { fst: [], tf: true, k: 0, kiro: 0 }, r: [], l: [], r2: [] ,his:{},r3:[],r4:[]};
 [auto.com, atem.com] = [new Array(7), new Array(7)];
-atem.com[1] = sta.allkana2.slice(sta.allkana2.findIndex(e => e == "ウチウソ"), sta.allkana2.findIndex(e => e == "ルモイ") + 1);
+atem.com[1] = sta.allkana2.slice(sta.allkana2.findIndex(e => e == "ウチウソ"), sta.allkana2.findIndex(e => e == "セキホ") + 1);
 atem.com[1] = atem.com[1].concat([...Array(atem.com[1].length)].map((_, ir) => [...Array(sta.kana[atem.com[1][ir]].sta.length)].map((_2, ir2) => sta.kana[atem.com[1][ir]].sta[ir2].slice(0, 3))).flat(Infinity));
 auto.com[1] = new RegExp(`${[...Array(atem.com[1].length)].map((_, ir) => `^${atem.com[1][ir]}$`).join("|")}`, "i");
 atem.com[5] = sta.allkana2.slice(sta.allkana2.findIndex(e => e == "ヨサン"), sta.allkana2.findIndex(e => e == "ヨト") + 1).concat(["ヒサセソ", "ヒサセ", "ウノ"]);
