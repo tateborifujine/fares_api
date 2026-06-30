@@ -621,6 +621,10 @@ for (let i = 0;i < sta.alltkana.length;i++) {
 };function getIsDuplicate(arr1, arr2) {
   return [...arr1, ...arr2].filter(item => arr1.includes(item) && arr2.includes(item));
 };henkan.space = (fst,fin) => {
+    let dst3 = auto.f.ex4(fst,fin);
+    if (dst3.length > 0) {
+        return dst3.join('-');
+    }
     temp.fst = {d:[],l:[],l2:{}};
     temp.fin = {d:[],l:[],l2:{}};
     for (let i = 0;i < sta.allkana2.length;i++) {
@@ -632,9 +636,6 @@ for (let i = 0;i < sta.alltkana.length;i++) {
             temp.fin.d = JSON.parse(JSON.stringify(temp.i70[1]));
             temp.fin.l.push(sta.allkana2[i]);
         }
-    } let dst3 = dst(temp.fst.d[0],temp.fin.d[0]);
-    if (dst3.lines.length > 0) {
-        return dst3.lines.join('-');
     }
     temp.i71 = getIsDuplicate(temp.fst.l,temp.fin.l);
     if (temp.i71.length > 0) return temp.i71[0];
@@ -4757,3 +4758,35 @@ for (let i = 0;i < auto.tl.length;i++) {
         }
     } return atem.i2;
 }; 
+auto.f.ex4 = (fst, fin) => { //近郊区間内完結用
+    [auto.his,auto.r, auto.t.i1, auto.r2, auto.r3,] = [{},[], 0, [], []];
+    auto.t.fst = fst;
+    auto.t.fin = fin;
+    let stas = [auto.t.fst,auto.t.fin];
+    if (auto.t.fst.toString().types() != 0) stas[0] = auto.f.stc(auto.t.fst)[0];
+    if (auto.t.fin.toString().types() != 0) stas[1] = auto.f.stc(auto.t.fin)[0];
+    console.log(stas);
+    if (stas[0].toString().types() == 0 && stas[1].toString().types() == 0) {
+        let pat = [];
+        auto.dstr = [];
+        [auto.t.fstl3,auto.t.finl3] = [[],[]];
+        if (stas[0].toString().length == 7) {
+            auto.t.fstl = sta.allskana.find(e => sta.skana[e].sta.some((e2) => e2[0] == stas[0] || e2[1] == stas[0] || e2[2] == stas[0]));
+            auto.t.fstl2 = sta.allskana2.filter(e => sta.skana2[e].code == auto.t.fstl);
+            auto.t.fstl3 = [...new Array(auto.t.fstl2.length)].map((_,ir) => [sta.skana2[auto.t.fstl2[ir]].sta,auto.t.fstl2[ir]]);
+        } else auto.t.fstl3 = [[stas[0],""]];
+        if (stas[1].toString().length == 7) {
+            auto.t.finl = sta.allskana.find(e => sta.skana[e].sta.some((e2) => e2[0] == stas[1] || e2[1] == stas[1] || e2[2] == stas[1]));
+            auto.t.finl2 = sta.allskana2.filter(e => sta.skana2[e].code == auto.t.finl);
+            auto.t.finl3 = [...new Array(auto.t.finl2.length)].map((_,ir) => [sta.skana2[auto.t.finl2[ir]].sta,auto.t.finl2[ir]]);
+        } else auto.t.finl3 = [[stas[1],""]];
+        for (let i = 0;i < auto.t.fstl3.length;i++) {
+            for (let i2 = 0;i2 < auto.t.finl3.length;i2++) {
+                let dstr2 = dst(auto.t.fstl3[i][0],auto.t.finl3[i2][0]);
+                if (dstr2.lines.length > 0) auto.dstr.push(`${(auto.t.fstl3[i][1] == "")? "":`${auto.t.fstl3[i][1]}-${sta.skana2[auto.t.fstl3[i][1]].sta}-`}${dstr2.lines.join("-")}${(auto.t.finl3[i2][1] == "")?"":`-${sta.skana2[auto.t.finl3[i2][1]].sta}-${auto.t.finl3[i2][1]}`}`);
+            }
+        } //auto.f.view(stas[0],stas[1],auto.dstr);
+        return auto.dstr[0].split("-");
+    }
+    return [];
+}
