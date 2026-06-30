@@ -3637,19 +3637,19 @@ analy.f = (fst,fin,v,m,h,yosan_tf) => { //mが0ならselect操作あり、1な�
                                 temp.co2[0] = sta.skana2[temp.co2[i].toString()].code;
                             }
                         }
-            } else if (i == temp.co2.length - 2 && temp.co2.length > 2) {
-                if (temp.co2[temp.co2.length - 3].toString().types() == 3) temp.co2.splice(i,1,sta.skana2[temp.co2[i].toString()].sta.toString(),sta.skana2[temp.co2[i].toString()].code);
-                else temp.co2.splice(i - 1,2,sta.skana2[temp.co2[i].toString()].sta.toString(),sta.skana2[temp.co2[i].toString()].code);
-                temp.co.push(temp.co2[i]);
-                i++;
-            } else {
-                temp.co2[i] = sta.skana2[temp.co2[i].toString()].code;
-            } if (temp.co2.length > 0 && temp.co2[i - 1] == temp.co2[i]) {
-                temp.co2.splice(i,1);
-                i--;
-                continue;
-            } //console.log(JSON.parse(JSON.stringify(temp.co2)),JSON.parse(JSON.stringify(temp.co)));
-        }
+                    } else if (i == temp.co2.length - 2 && temp.co2.length > 2) {
+                        if (temp.co2[temp.co2.length - 3].toString().types() == 3) temp.co2.splice(i,1,sta.skana2[temp.co2[i].toString()].sta,sta.skana2[temp.co2[i].toString()].code);
+                        else temp.co2.splice(i - 1,2,sta.skana2[temp.co2[i].toString()].sta,sta.skana2[temp.co2[i].toString()].code);
+                        temp.co.push(temp.co2[i]);
+                        i++;
+                    } else {
+                        temp.co2[i] = sta.skana2[temp.co2[i].toString()].code;
+                    } if (temp.co2.length > 0 && temp.co2[i - 1] == temp.co2[i]) {
+                        temp.co2.splice(i,1);
+                        i--;
+                        continue;
+                    } //console.log(JSON.parse(JSON.stringify(temp.co2)),JSON.parse(JSON.stringify(temp.co)));
+                }
         if (i > 0 && temp.co2[i - 1] == temp.co2[i]) continue;
         temp.co3 = temp.co2[i].types();
         if (temp.co3 == 0);
