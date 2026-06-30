@@ -1,6 +1,5 @@
 import express from 'express';
 import cors from 'cors';
-import fetch from "node-fetch";
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -4758,6 +4757,24 @@ for (let i = 0;i < auto.tl.length;i++) {
         }
     } return atem.i2;
 }; 
+auto.f.stc = (v) => {
+    if (v == "") return 0;
+    let re2 = true;
+    for (let i2 = 0;i2 < sta.allkana2.length;i2++) {
+        let i3 = sta.kana[sta.allkana2[i2]].sta.findIndex(e => (e[0] == v || e[1] == v || e[2] == v));
+        if (i3 == -1) continue;
+        else {
+            return sta.kana[sta.allkana2[i2]].sta[i3];
+        }
+    }
+    for (let i4 = 0;i4 < sta.allskana.length;i4++) {
+        let i3 = sta.skana[sta.allskana[i4]].sta.findIndex(e => (e[0] == v || e[1] == v || e[2] == v));
+        if (i3 == -1) continue;
+        else {
+            return sta.skana[sta.allskana[i4]].sta[i3];
+        }
+    }
+}
 auto.f.ex4 = (fst, fin) => { //近郊区間内完結用
     [auto.his,auto.r, auto.t.i1, auto.r2, auto.r3,] = [{},[], 0, [], []];
     auto.t.fst = fst;
