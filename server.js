@@ -4803,7 +4803,17 @@ auto.f.ex4 = (fst, fin) => { //近郊区間内完結用
                 if (dstr2.lines.length > 0) auto.dstr.push(`${(auto.t.fstl3[i][1] == "")? "":`${auto.t.fstl3[i][1]}-${sta.skana2[auto.t.fstl3[i][1]].sta}-`}${dstr2.lines.join("-")}${(auto.t.finl3[i2][1] == "")?"":`-${sta.skana2[auto.t.finl3[i2][1]].sta}-${auto.t.finl3[i2][1]}`}`);
             }
         } //auto.f.view(stas[0],stas[1],auto.dstr);
-        return auto.dstr[0].split("-");
+        if (auto.dstr.length == 1) return auto.dstr[0].split("-");
+        auto.t.ds = new Array(auto.dstr.length);
+        for (let i = 0;i < auto.dstr.length;i++) {
+            analy.f2(`${stas[0]}-${auto.dstr[i].join("-")}-${stas[1]}`,1);
+            calc2(1);
+            if (temp.dup) auto.t.ds[i] = 9999999999;
+            else auto.t.ds[i] = temp.res;
+        } return auto.t.dstr[minindex(auto.t.ds)].split("-");
     }
     return [];
+}
+function minindex(arr) {
+  return arr.length ? arr.indexOf(Math.min(...arr)) : 0; //おかしいなら0を回答
 }
