@@ -4812,7 +4812,7 @@ auto.f.ex4 = (fst, fin) => { //近郊区間内完結用
             calc2(1);
             if (temp.dup) auto.t.ds[i] = 9999999999;
             else auto.t.ds[i] = temp.res;
-        } return (`${stas[0]}-${auto.dstr[minindex(auto.t.ds)]}-${stas[1]}`).split("-");
+        } return auto.dstr[minindex(auto.t.ds)].split("-");
     }
     return [];
 };
