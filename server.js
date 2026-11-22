@@ -877,7 +877,7 @@ try {
 } catch (e) {
     console.error(e);
 }
-let sets = {r:true};
+let sets = {r:true,rk6:false};
 let f = {fare:{kansen:{}},dom:{}};
 let temp = {d2:'',option:'',select:"",sf:[[0,""],[0,""]],i33:[0,0],hatsueki:false,k89k:0};
 temp.sf2 = [[139901,"札幌市内"],[239901,"仙台市内"],[449901,"東京都区内"],[449902,"東京山手線内"],[449903,"横浜市内"],[539901,"名古屋市内"],[619902,"京都市内"],[619901,"大阪市内"],[619903,"神戸市内"],[809901,"広島市内"],[919901,"北九州市内"],[919902,"福岡市内"],[619910,"大阪・新大阪"]];
@@ -1163,35 +1163,39 @@ f.fare.kasan = (d,p) => {
     if (temp.d2 == undefined) temp.d2 = 0;
     return temp.d2;
 };f.valid = (di) => {
-    temp.di2 = Math.ceil(di);
+    temp.di2 = Math.ceil(cr(di));
+    temp.k89k = (temp.c?.k89) ? 1.2 : 0;
+    //console.log(temp.k89k);
     if (di == void 0) {
         if (data2.length == 0) return ["-", "経路未入力のため", void 0];
         else calc(1);
         if (data2[0].line == "6067" || data2.at(-1).line == "6067") { //自動車線は別で実装しとく
             temp.sres2 = 0;
             for (let i = 0;i < temp.c.skiro.length;i++) if (temp.c.skiro[i].length < 3 || temp.c.skiro[i][3] != "6067") temp.sres2 += Math.ceil(customround(temp.c.skiro[i][0]));
-            di = customround(temp.c.kiro[0][0] + temp.c.kiro[0][1] + temp.sres2);
-            temp.di2 = Math.ceil(customround(temp.c.kiro[0][0] + temp.c.kiro[0][1] + temp.sres[0]));
+            di = customround(temp.c.kiro[0][0] + temp.c.kiro[0][1] + temp.sres2 + temp.k89k);
+            temp.di2 = Math.ceil(customround(temp.c.kiro[0][0] + temp.c.kiro[0][1] + temp.sres[0] + temp.k89k));
             if (temp.di2 < 101 && di < 101) return [1,"",false];
+            else if (temp.di2 >= 101 && Math.ceil(customround(temp.c.kiro[0][0] + temp.c.kiro[0][1] + temp.k89k)) < 101) return [2,"",true];
             else return [Math.ceil(customround(temp.c.kiro[0][0] + temp.c.kiro[0][1]) / 200 + 1) + 1,"旅客連絡運輸規則第75条第1号イ(イ)b参照",true]
         } else {
             if (temp.c.flag[5]) {
                 //下記の条件分岐はIGRと青い森完結のときの除外用コード
                 if ((!((data2.length == 2 && ((data2[0].line == "2501" && data2[1].line == "2504") || (data2[0].line == "2504" && data2[1].line == "2501"))) || (data2.length == 1 && data2[0].line == "2504")))) {
-                    if (data2.length == 1 && data2[0].line.typec() == 2) return [1,"社線完結のため",false];
+                    if (temp.c.skiro.length > 2 && temp.c.skiro.some(e => e[2] == "4559"));
+                    else if ((data2.length == 1 && data2[0].line.typec() == 2) || data2.length == temp.c.skiro.length) return [1,"社線完結のため",false];
                     else return [1, "大都市近郊区間内完結のため", false];
                 }
             } temp.sres2 = 0;
             for (let i = 0;i < temp.c.skiro.length;i++) temp.sres2 += Math.ceil(customround(temp.c.skiro[i][0]));
-            di = customround(temp.c.kiro[0][0] + temp.c.kiro[0][1] + temp.sres2);
-            temp.di2 = Math.ceil(customround(temp.c.kiro[0][0] + temp.c.kiro[0][1] + temp.sres[0]));
+            di = customround(temp.c.kiro[0][0] + temp.c.kiro[0][1] + temp.sres2 + temp.k89k);
+            temp.di2 = Math.ceil(customround(temp.c.kiro[0][0] + temp.c.kiro[0][1] + temp.sres[0] + temp.k89k));
         }
-        console.log(temp.di2);
+        //console.log(temp.di2);
     } di = Math.ceil(di);
     if (temp.di2 < 101) {
-        if (di < 101) return [1, "", false];
+        if (di < 101 || sets.rk6 != true) return [1, "", false];
         else return [Math.ceil(di / 200 + 1),"旅客連絡運輸規則第6条によりJRと社ごとに切り上げ",true];
-    } else return [Math.ceil(di / 200 + 1), "", true];
+    } else return [Math.ceil(((sets.rk6 != true) ? temp.di2 : di) / 200 + 1), "", true];
 };
 const htmlToNode = (str) => document.createRange().createContextualFragment(str);
 function enter (value,type,sort,s2) {//typeが0なら路線の変更、１なら駅の変更、sortはhtmlnodeを編集するかどうか,s2:[select:[路線カナコード,路線選択番号],select0:[],select1:[]]  enter(2,1,1,[["チユト"],[442203],[442204,9]]);//駅変更の例
