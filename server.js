@@ -1436,7 +1436,7 @@ function enter (value,type,sort,s2) {//typeが0なら路線の変更、１なら
     } /*document.getElementsByClassName('selectline2')[0].scrollTop = document.getElementsByClassName('selectline2')[0].scrollHeight;
     if (sort == void 0 && typeof hosei !== "undefined" && hosei.tf) hosei.f.dom.cre();*/
 } function calc2 (m,k114_tf,k114_tf2) {
-    console.log(k114.ok)
+    //console.log(k114.ok)
     if (ptype == 9) {
         temp.res2 = 0;
         grouptype.member.a = document.getElementById("member_a").value - 0;
@@ -1604,44 +1604,43 @@ function dsts (fst,fin) {
     } return dst9.lines;
 }
 function calc4 () { //DOMからの発火用
-    if (sets.dst && data2.length > 0 && data2.at(-1).sta.length > 1 && data2[0].sta[0][0] != data2.at(-1).sta.at(-1)[0]) {
-        calc2();
-        if (temp.c.flag[5]) {
-            let dst9 = {lines:dsts()};
-            if (dst9.lines.length > 0) {
-                temp.dst = JSON.stringify(data2);
-                analy.f2(dst9.lines,1);
-                calc2();
-                if (temp.sf[0][2] < 20) {
-                    let dst2 = dsts(tokuc[temp.sf[0][2]],data2.at(-1).sta.at(-1)[0]);
-                    analy.f2(dst2,1);
-                    calc2();
-                    if (temp.sf[0][2] > 30 || (temp.sf[0][2] == 2 && data2[0].sta[0][7][0] == 3)) {
-                        let taneki2 = taneki[0];
-                        taneki[0] = true;
+    if (sets.dst && data2.length > 0 && data2.at(-1).sta.length > 1) {
+                calc2(m);
+                if (temp.c.flag[5]) {
+                    let dst9 = {lines:dsts()};
+                    if (dst9.lines.length > 0) {
+                        temp.dst = JSON.stringify(data2);
                         analy.f2(dst9.lines,1);
-                        calc2();
-                        taneki[0] = taneki2;
+                        calc2(m);
+                        if (temp.sf[0][2] < 20) {
+                            let dst2 = dsts(tokuc[temp.sf[0][2]],data2.at(-1).sta.at(-1)[0]);
+                            analy.f2(dst2,1);
+                            calc2(m);
+                            if (temp.sf[0][2] > 30 || (temp.sf[0][2] == 2 && data2[0].sta[0][7][0] == 3)) {
+                                let taneki2 = taneki[0];
+                                taneki[0] = true;
+                                analy.f2(dst9.lines,1);
+                                calc2(m);
+                                taneki[0] = taneki2;
+                            }
+                        } else if (temp.sf[1][2] < 20) {
+                            let dst2 = dsts(data2[0].sta[0][0],tokuc[temp.sf[1][2]]);
+                            analy.f2(dst2,1);
+                            calc2();
+                            if (temp.sf[1][2] > 30 || (temp.sf[1][2] == 2 && data2.at(-1).sta.at(-1)[7][0] == 3)) {
+                                let taneki2 = taneki[1];
+                                taneki[1] = true;
+                                analy.f2(dst9.lines,1);
+                                calc2(m);
+                                taneki[1] = taneki2;
+                            }
+                        }
+                        data2 = JSON.parse(temp.dst);
+                        info.add(0,"近郊区間/最短経路自動補正");
+                        if (m != 1)info.display();
                     }
-                } else if (temp.sf[1][2] < 20) {
-                    let dst2 = dsts(data2[0].sta[0][0],tokuc[temp.sf[1][2]]);
-                    analy.f2(dst2,1);
-                    calc2();
-                    if (temp.sf[1][2] > 30 || (temp.sf[1][2] == 2 && data2.at(-1).sta.at(-1)[7][0] == 3)) {
-                        let taneki2 = taneki[1];
-                        taneki[1] = true;
-                        analy.f2(dst9.lines,1);
-                        calc2();
-                        taneki[1] = taneki2;
-                    }
-                }
-                data2 = JSON.parse(temp.dst);
-                if (data2.length == 1 && data2[0].skanatf == false);
-                else info.add(0,"近郊区間/最短経路自動補正");
-                info.display();
-            }
-            }
-    } else calc2();
+                 }
+            } else calc2(m);
     return {
         fst:[[temp.sf[0][0],temp.sf[0][1]],[data2[0].sta[0][0],data2[0].sta[0][1]]],
         fin:[[temp.sf[1][0],temp.sf[1][1]],[data2.at(-1).sta.at(-1)[0],data2.at(-1).sta.at(-1)[1]]],
