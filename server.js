@@ -1228,7 +1228,7 @@ function enter (value,type,sort,s2) {//typeが0なら路線の変更、１なら
         } temp.select = s2[0][0];
     } temp.skanatf = isNaN(parseFloat(temp.select));//trueならJR、falseなら私鉄
     if (mode == 0/*  || (type == 0 && document.getElementsByClassName("sta2").length == 0)*/) {
-        if (type == 0 && sort != 1) {
+        if (type == 0) {
             /*if (sort == 0) document.getElementsByClassName("line2")[value].querySelector(`option[value="${temp.select}"]`).selected = true;
             document.getElementsByClassName("selectline")[0].appendChild(htmlToNode(`<div class="sta" style="top:20px;"><select name="sta" class="sta2" onchange="enter(0,1)"><option value="" hidden>駅を選択</option></select></div>`));
             document.getElementsByClassName("selectline")[0].appendChild(htmlToNode(`<div class="sta" style="top:60px;"><select name="sta" class="sta2" onchange="enter(1,1)"><option value="" hidden>駅を選択</option></select></div>`));*/
