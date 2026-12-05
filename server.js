@@ -4565,22 +4565,22 @@ analy.f2 = (v,m) => {
             if (data22.at(-1).sta.at(-2)[0] == 441010) data22[data22.length - 1].sta[data22[data22.length - 1].sta.length - 1][4] = 8.2;
             else data22[data22.length - 1].sta[data22[data22.length - 1].sta.length - 1][4] = 8.4;
         }
-        if (m == 0) {
+        /*if (m == 0) {
             st1 += `<div class="sta" style="top:${((v2 - 1) * 40 + 60)}px;"><select class="sta2" name="sta" onchange="enter(${(v2)},1)"><option value="" hidden>駅を選択</option>${st2}</select></div>`;
         //console.log(data24.sta.at(-1));
         if (Array.isArray(data24.sta.at(-1)[3])) {
             st3 = [...new Array(data24.sta.at(-1)[3].length)].map((_,ir) => `<option value=${data24.sta.at(-1)[3][ir]} ${(i + 2 < v.length && data24.sta.at(-1)[3][ir] == v[i + 2]) ? "selected" : ""}>${sta[(data24.sta.at(-1)[3][ir].typec() == 2) ? "skana" : "kana"][data24.sta.at(-1)[3][ir]].name2}</option>`).join("");
             //console.log(st3);
             st1 += `<div class="line" style="top:${((v2) * 40 + 40)}px;"><select class="line2" name="line" onchange="enter(${v2},0)"><option value="" hidden>路線を選択</option>${st3}</select></div>`;
-        } }
+        } }*/
     }
-    if (m == 0) {
+    /*if (m == 0) {
     enter(0,0,0,[[v[1]]]);
     enter(0,1,0,[[v[1]],[v[0]]]);
     /*document.getElementsByClassName("sta")[document.getElementsByClassName("sta").length - 1].remove();
     document.getElementsByClassName("selectline")[0].appendChild(htmlToNode(st1));
     document.getElementsByClassName('selectline2')[0].scrollTop = document.getElementsByClassName('selectline2')[0].scrollHeight; //下端に移動
-    */}
+    *///}
     data2 = data22;
     return data22;
 }
