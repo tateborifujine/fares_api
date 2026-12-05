@@ -1228,10 +1228,10 @@ function enter (value,type,sort,s2) {//typeが0なら路線の変更、１なら
         } temp.select = s2[0][0];
     } temp.skanatf = isNaN(parseFloat(temp.select));//trueならJR、falseなら私鉄
     if (mode == 0/*  || (type == 0 && document.getElementsByClassName("sta2").length == 0)*/) {
-        if (type == 0 && sort != 1) {
-            /*if (sort == 0) document.getElementsByClassName("line2")[value].querySelector(`option[value="${temp.select}"]`).selected = true;
+        if (type == 0) {
+            if (sort == 0) document.getElementsByClassName("line2")[value].querySelector(`option[value="${temp.select}"]`).selected = true;
             document.getElementsByClassName("selectline")[0].appendChild(htmlToNode(`<div class="sta" style="top:20px;"><select name="sta" class="sta2" onchange="enter(0,1)"><option value="" hidden>駅を選択</option></select></div>`));
-            document.getElementsByClassName("selectline")[0].appendChild(htmlToNode(`<div class="sta" style="top:60px;"><select name="sta" class="sta2" onchange="enter(1,1)"><option value="" hidden>駅を選択</option></select></div>`));*/
+            document.getElementsByClassName("selectline")[0].appendChild(htmlToNode(`<div class="sta" style="top:60px;"><select name="sta" class="sta2" onchange="enter(1,1)"><option value="" hidden>駅を選択</option></select></div>`));
             if (temp.skanatf) {
                 for (let value2 of sta.kana[temp.select].sta) {
                     temp.option = document.createElement("option");
@@ -1436,7 +1436,6 @@ function enter (value,type,sort,s2) {//typeが0なら路線の変更、１なら
     } /*document.getElementsByClassName('selectline2')[0].scrollTop = document.getElementsByClassName('selectline2')[0].scrollHeight;
     if (sort == void 0 && typeof hosei !== "undefined" && hosei.tf) hosei.f.dom.cre();*/
 } function calc2 (m,k114_tf,k114_tf2) {
-    //console.log(k114.ok)
     if (ptype == 9) {
         temp.res2 = 0;
         grouptype.member.a = document.getElementById("member_a").value - 0;
@@ -1473,7 +1472,6 @@ function enter (value,type,sort,s2) {//typeが0なら路線の変更、１なら
     if (!temp.hatsueki && data2.at(-1).sta.at(-1)[0].toString().length == 6 && temp.sf[0][0] > 90 && ((temp.c.city[2][0][0] != void 0 && temp.c.kiro[0][0] + temp.c.kiro[0][2] > 100 && temp.c.kiro[0][0] + temp.c.kiro[0][2] < 140 && (20 <= temp.c.city[2][1][0][0] + temp.c.city[2][1][0][1] - temp.c.city[2][0][1] || (20 > temp.c.city[2][1][0][0] + temp.c.city[2][1][0][1] - temp.c.city[2][0][1] && temp.c.kiro[3][0] > 0 && temp.c.kiro[2][0] > 0 && temp.c.kiro[0][0] + temp.c.kiro[0][1] < 120))) || (temp.c.city[0][0][0] != void 0 && 5 <= temp.c.city[0][1][0][0] + temp.c.city[0][1][0][1] - temp.c.city[0][0][1] && temp.c.kiro[0][0] + temp.c.kiro[0][2] > 200 && temp.c.kiro[0][0] + temp.c.kiro[0][2] < 240))) {
         if (k114_tf) return false;
         console.log("114条適用の可能性あり");
-        
         if (k114.ok && k114.ok2 && (/2|3|4|5|6|8|11/.test((temp.c.city[0][0][0] ?? 3).toString()))) { //k114_ok2がtrueの場合のみ判定
             if (temp.sf[0].length > 2 && temp.sf[0][2] > 20 && temp.sf[1].length > 1 && temp.sf[1][2] > 20) info.add(0,"規程114条適用の可能あり/マルス非対応のため適用不可");
         } else if (k114.ok) {
@@ -1546,28 +1544,19 @@ function enter (value,type,sort,s2) {//typeが0なら路線の変更、１なら
                 }
             }
             [temp.sf, temp.c.kiro, data2, info.v] = [JSON.parse(JSON.stringify(k114.t.sf)), JSON.parse(JSON.stringify(k114.t.kiro)), JSON.parse(JSON.stringify(k114.t.d2)), JSON.parse(JSON.stringify(k114.t.info))];
-            console.log("114条判定デバッグ", {
-    hatsueki: temp.hatsueki,
-    start: data2[0].sta[0],
-    end: data2.at(-1).sta.at(-1),
-    sf: temp.sf,
-    city: temp.c.city,
-    kiro: temp.c.kiro,
-    k114: k114
-});
             if (k114.ok && k114.t.tf == true) {
                 info.add(0, `規程114条適用(比較:${k114.sta[1]}/△${k114.sta[0]})`);
                 if (k114.sta[2]) info.add(0,"ただし比較先重複注意");
             } else temp.res = k114.r;
             //enter(data2.length,1,0,[[data2.at(-1).line],[data2.at(-1).sta[0][0]],[data2.at(-1).sta.at(-1)[0],]]);
             //保津峡→和歌山　サンイ-トウカ-オサヒ2-カタマ-オオサ1-カンサ-サクラ-ワカヤ
-            analy.f(k114.t.d2[0].sta[0][0], k114.t.d2.at(-1).sta.at(-1)[0], k114.t.kana, 1);
+            analy.f(k114.t.d2[0].sta[0][0], k114.t.d2.at(-1).sta.at(-1)[0], k114.t.kana, 0);
         } else info.add(0, "規程114条適用の可能性あり");
     } else if (!k114_tf2 && !temp.chakueki && data2[0].sta[0][0].toString().length == 6 && temp.sf[1][0] > 90 && temp.sf[0][0] > 90 && (((temp.c.city[3][0][0] != void 0 && temp.c.kiro[0][0] + temp.c.kiro[0][2] > 100 && temp.c.kiro[0][0] + temp.c.kiro[0][2] < 140 && (20 <= temp.c.kiro[0][0] + temp.c.kiro[0][1] - (temp.c.city[3][1][0][0] + temp.c.city[3][1][0][1] + temp.c.city[3][0][1]) || 20 > temp.c.kiro[0][0] + temp.c.kiro[0][1] - (temp.c.city[3][1][0][0] + temp.c.city[3][1][0][1] + temp.c.city[3][0][1])) && temp.c.kiro[2][0] > 0 && temp.c.kiro[0][0] + temp.c.kiro[0][1] < 120)) || (temp.c.city[1][0][0] != void 0 && 5 <= temp.c.kiro[0][0] + temp.c.kiro[0][1] - (temp.c.city[1][1][0][0] + temp.c.city[1][1][0][1] + temp.c.city[1][0][1]) && temp.c.kiro[0][0] + temp.c.kiro[0][2] > 200 && temp.c.kiro[0][0] + temp.c.kiro[0][2] < 240))) {
         if (k114.ok && k114.ok2 && (/2|3|4|5|6|8|11/.test((temp.c.city[1][0][0] ?? 3).toString()))) {
             if (temp.sf[0].length > 2 && temp.sf[0][2] > 20 && temp.sf[1].length > 1 && temp.sf[1][2] > 20) info.add(0,"規程114条適用の可能あり/マルス非対応のため適用不可");
         } else if (k114_tf) return false;
-        else if (!k114.ok) { //k114_okだったもとは
+        else if (!k114_ok) { //k114_okだったもとは
             info.add(0,"規程114条適用の可能性あり");
             //return false;
         } else {
@@ -1582,7 +1571,7 @@ function enter (value,type,sort,s2) {//typeが0なら路線の変更、１なら
             k114.t2.tf = false;
             analy.f(data2.at(-1).sta.at(-1)[0],data2[0].sta[0][0],JSON.parse(JSON.stringify(k114.t2.kana)).slice(1,-1).reverse().join("-"),1,false,false);
             calc2(1,false,true);
-            analy.f(k114.t2.d2[0].sta[0][0], k114.t2.d2.at(-1).sta.at(-1)[0], k114.t2.kana.slice(1,-1).join("-"),1,false,false);
+            analy.f(k114.t2.d2[0].sta[0][0], k114.t2.d2.at(-1).sta.at(-1)[0], k114.t2.kana.slice(1,-1).join("-"),0,false,false);
             k114.t2.tf = true;
             [temp.sf, temp.c.kiro, data2, info.v] = [JSON.parse(JSON.stringify(k114.t2.sf)), JSON.parse(JSON.stringify(k114.t2.kiro)), JSON.parse(JSON.stringify(k114.t2.d2)), JSON.parse(JSON.stringify(k114.t2.info))];
             if (k114.ok && k114.t.tf) {
@@ -1613,44 +1602,45 @@ function dsts (fst,fin) {
         }
     } return dst9.lines;
 }
-function calc4 (m) { //DOMからの発火用
-    if (sets.dst && data2.length > 0 && data2.at(-1).sta.length > 1) {
-                calc2(m);
-                if (temp.c.flag[5]) {
-                    let dst9 = {lines:dsts()};
-                    if (dst9.lines.length > 0) {
-                        temp.dst = JSON.stringify(data2);
+function calc4 () { //DOMからの発火用
+    if (sets.dst && data2.length > 0 && data2.at(-1).sta.length > 1 && data2[0].sta[0][0] != data2.at(-1).sta.at(-1)[0]) {
+        calc2();
+        if (temp.c.flag[5]) {
+            let dst9 = {lines:dsts()};
+            if (dst9.lines.length > 0) {
+                temp.dst = JSON.stringify(data2);
+                analy.f2(dst9.lines,1);
+                calc2();
+                if (temp.sf[0][2] < 20) {
+                    let dst2 = dsts(tokuc[temp.sf[0][2]],data2.at(-1).sta.at(-1)[0]);
+                    analy.f2(dst2,1);
+                    calc2();
+                    if (temp.sf[0][2] > 30 || (temp.sf[0][2] == 2 && data2[0].sta[0][7][0] == 3)) {
+                        let taneki2 = taneki[0];
+                        taneki[0] = true;
                         analy.f2(dst9.lines,1);
-                        calc2(m);
-                        if (temp.sf[0][2] < 20) {
-                            let dst2 = dsts(tokuc[temp.sf[0][2]],data2.at(-1).sta.at(-1)[0]);
-                            analy.f2(dst2,1);
-                            calc2(m);
-                            if (temp.sf[0][2] > 30 || (temp.sf[0][2] == 2 && data2[0].sta[0][7][0] == 3)) {
-                                let taneki2 = taneki[0];
-                                taneki[0] = true;
-                                analy.f2(dst9.lines,1);
-                                calc2(m);
-                                taneki[0] = taneki2;
-                            }
-                        } else if (temp.sf[1][2] < 20) {
-                            let dst2 = dsts(data2[0].sta[0][0],tokuc[temp.sf[1][2]]);
-                            analy.f2(dst2,1);
-                            calc2();
-                            if (temp.sf[1][2] > 30 || (temp.sf[1][2] == 2 && data2.at(-1).sta.at(-1)[7][0] == 3)) {
-                                let taneki2 = taneki[1];
-                                taneki[1] = true;
-                                analy.f2(dst9.lines,1);
-                                calc2(m);
-                                taneki[1] = taneki2;
-                            }
-                        }
-                        data2 = JSON.parse(temp.dst);
-                        info.add(0,"近郊区間/最短経路自動補正");
-                        if (m != 1)info.display();
+                        calc2();
+                        taneki[0] = taneki2;
                     }
-                 }
-            } else calc2(m);
+                } else if (temp.sf[1][2] < 20) {
+                    let dst2 = dsts(data2[0].sta[0][0],tokuc[temp.sf[1][2]]);
+                    analy.f2(dst2,1);
+                    calc2();
+                    if (temp.sf[1][2] > 30 || (temp.sf[1][2] == 2 && data2.at(-1).sta.at(-1)[7][0] == 3)) {
+                        let taneki2 = taneki[1];
+                        taneki[1] = true;
+                        analy.f2(dst9.lines,1);
+                        calc2();
+                        taneki[1] = taneki2;
+                    }
+                }
+                data2 = JSON.parse(temp.dst);
+                if (data2.length == 1 && data2[0].skanatf == false);
+                else info.add(0,"近郊区間/最短経路自動補正");
+                info.display();
+            }
+            }
+    } else calc2();
     return {
         fst:[[temp.sf[0][0],temp.sf[0][1]],[data2[0].sta[0][0],data2[0].sta[0][1]]],
         fin:[[temp.sf[1][0],temp.sf[1][1]],[data2.at(-1).sta.at(-1)[0],data2.at(-1).sta.at(-1)[1]]],
