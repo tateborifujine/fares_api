@@ -1556,7 +1556,7 @@ function enter (value,type,sort,s2) {//typeが0なら路線の変更、１なら
         if (k114.ok && k114.ok2 && (/2|3|4|5|6|8|11/.test((temp.c.city[1][0][0] ?? 3).toString()))) {
             if (temp.sf[0].length > 2 && temp.sf[0][2] > 20 && temp.sf[1].length > 1 && temp.sf[1][2] > 20) info.add(0,"規程114条適用の可能あり/マルス非対応のため適用不可");
         } else if (k114_tf) return false;
-        else if (!k114_ok) { //k114_okだったもとは
+        else if (!k114.ok) { //k114_okだったもとは
             info.add(0,"規程114条適用の可能性あり");
             //return false;
         } else {
