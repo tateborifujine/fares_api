@@ -88,7 +88,7 @@ app.get('/f', (req, res) => {
         if (typeof req.query.k == "string" && req.query.k.length > 0) {
             if (req.query.k[0] == "0") sets.dst = false;
             if (req.query.k?.[1] == "1") sets.k160 = true;
-        }
+        } sets.tkp = (req.query.tkp === "1") ? true : false;
         settype(req.query.t ?? "0p000111");
         analy.f(req.query.fst,req.query.fin,req.query.kana ?? "",1);
         res.status(200).json(calc4(1));
