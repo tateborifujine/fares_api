@@ -1603,7 +1603,7 @@ function dsts (fst,fin) {
         }
     } return dst9.lines;
 }
-function calc4 () { //DOMからの発火用
+function calc4 (m) { //DOMからの発火用
     if (sets.dst && data2.length > 0 && data2.at(-1).sta.length > 1) {
                 calc2(m);
                 if (temp.c.flag[5]) {
