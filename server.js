@@ -85,9 +85,13 @@ app.get('/f', (req, res) => {
     try { 
         sets.dst = true;
         sets.k160 = false;
+        sets.k16032 = true;
+        sets.k70_2 = false;
         if (typeof req.query.k == "string" && req.query.k.length > 0) {
             if (req.query.k[0] == "0") sets.dst = false;
             if (req.query.k?.[1] == "1") sets.k160 = true;
+            if (req.query.k?.[2] == "0") sets.k16032 = false;
+            if (req.query.k?.[3] == "1") sets.k70_2 = true;
         } sets.tkp = (req.query.tkp === "1") ? true : false;
         settype(req.query.t ?? "0p000111");
         analy.f(req.query.fst,req.query.fin,req.query.kana ?? "",1);
