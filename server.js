@@ -2008,7 +2008,59 @@ function calc (m) {
                 if (temp.i9 < 12) temp.i3 = data.s["5566"].find(e => e[0] <= temp.i9 && temp.i9 <= e[1])[2];
                 else temp.i3 = Math.ceil(customround(((Math.ceil(customround(Math.ceil(customround(20.05 * temp.i9) / 10) * 10)) * 1.1) / 10))) * 10;
                 temp.c.skiro.push([temp.i91,temp.i3,data2[i].line]);
-            } else if (data2[i].line == 9581) {
+            } else if (data2[i].line == "6540") { //近鉄天王寺接続、柏原接続
+                        temp.c.kin = {
+                            k:[/^76133(18|19)$/.test(data2[i].sta[0][0]),/^76133(18|19)$/.test(data2[i].sta.at(-1)[0])],
+                            te:[/^76131(0[1-9]|1[0-5])$/.test(data2[i].sta[0][0]),/^76131(0[1-9]|1[0-5])$/.test(data2[i].sta.at(-1)[0])],
+                            y:[/^76135(4[0-9]|5[0-4])$/.test(data2[i].sta[0][0]),/^76135(4[0-9]|5[0-4])$/.test(data2[i].sta.at(-1)[0])],
+                            n:[/^76132(19|2[0-6])$/.test(data2[i].sta[0][0]),/^76132(19|2[0-6])$/.test(data2[i].sta.at(-1)[0])],
+                            yk:0,yk2:0,yk3:0
+                        };
+                        if (temp.c.kin.k[0] && temp.c.kin.k[1]) temp.i91 = Math.abs(data2[i].sta[0][4] - data2[i].sta.at(-1)[4]);
+                        else if ((temp.c.kin.y[0] || data2[i].sta[0][0] == 7611439) && (temp.c.kin.y[1] || data2[i].sta.at(-1)[0] == 7611439)) {
+                            temp.i91 = customround(Math.abs(data2[i].sta[0][4] - data2[i].sta.at(-1)[4]));
+                            temp.c.kin.yk2 = temp.i91;
+                        }
+                        else if ((temp.c.kin.k[0] && temp.c.kin.te[1]) || (temp.c.kin.k[1] && temp.c.kin.te[0])) temp.i91 = Math.abs(data2[i].sta[0][4] - 16.3) + Math.abs(16.3 - data2[i].sta.at(-1)[4]);
+                        //else if (temp.c.kin.k[1] && temp.c.kin.te[0]) temp.i91 = Math.abs(data2[i].sta.at(-1)[4] - 16.3) + data2[i].sta[0][4];
+                        else if ((temp.c.kin.y[0] && temp.c.kin.n[1]) || (temp.c.kin.y[1] && temp.c.kin.n[0])) {
+                            temp.i91 = Math.abs(18.3 - data2[i].sta[0][4]) + Math.abs(18.3 - data2[i].sta.at(-1)[4]);
+                            temp.c.kin.yk2 = (temp.c.kin.y[1]) ? Math.abs(39.7 - data2[i].sta.at(-1)[4]) : Math.abs(39.7 - data2[i].sta[0][4]);
+                        } else if (temp.c.kin.y[0] || temp.c.kin.y[1]) {
+                            temp.i91 = Math.abs(data2[i].sta[0][4] - data2[i].sta.at(-1)[4]);
+                            temp.c.kin.yk2 = (temp.c.kin.y[1]) ? Math.abs(39.7 - data2[i].sta.at(-1)[4]) : Math.abs(39.7 - data2[i].sta[0][4]);
+                        }
+                        else temp.i91 = Math.abs(data2[i].sta[0][4] - data2[i].sta.at(-1)[4]);
+                        temp.i9 = Math.ceil(customround(temp.i91));
+                        if (temp.c.kin.yk2 > 0) {
+                            temp.c.kin.yk3 = Math.ceil(customround(temp.c.kin.yk2));
+                            temp.c.kin.yk = data.s["6545"].find(e => e[0] <= temp.c.kin.yk3 && temp.c.kin.yk3 <= e[1])[2];
+                        }
+                        temp.c.skiro.push([temp.i91,data.s["6540"].find(e => e[0] <= temp.i9 && temp.i9 <= e[1])[2] + temp.c.kin.yk,data2[i].line]);
+                        if (data2.length > 1 && (i == 0 || i == data2.length - 1)) {
+                            temp.c.kin.st = (i == 0) ? [data2[0].sta.at(-1)[0],data2[0].sta[0][0]] : [data2.at(-1).sta[0][0],data2.at(-1).sta.at(-1)[0]];
+                            if (temp.c.kin.st[0] == 7613101) {
+                                if (/^7613115$|^761331(8|9)$|^7611439$|^76135(4[0-9]|5[0-4])$/.test(temp.c.kin.st[1])) {
+                                    info.add(0,"近鉄線天王寺接続/旅客運賃非設定駅");
+                                    temp.dup = true;
+                                }
+                            } else if (temp.c.kin.st[0] == 7613318) {
+                                if (/^761310[2-9]$|^7613225$|^7611439$|^76135(4[0-9]|5[0-4])$/.test(temp.c.kin.st[1])) {
+                                    info.add(0,"近鉄線柏原接続/旅客運賃非設定駅");
+                                    temp.dup = true;
+                                }
+                            } else if (temp.c.kin.st[0] == 7613545) {
+                                if (!/^7611439$|^76135(4[0-9]|5[0-4])$/.test(temp.c.kin.st[1])) {
+                                    info.add(0,"近鉄線吉野口接続/旅客運賃非設定駅");
+                                }
+                            }
+                            if (/^761310[2-9]$|^7613225$/.test(temp.c.kin.st[1]) && !/^[278]$/.test(ptype)) info.add(0,`社線${(i == 0) ? "発" : "着"}駅別表に＊あり/注意`);
+                        } else if (i > 0 && i < data2.length - 1) {
+                            info.add(0,"近鉄線の通過連絡運輸は、松阪・鶴橋間のみの設定です。");
+                            temp.dup = true;
+                        }
+                    } 
+            else if (data2[i].line == 9581) {
                 if (data2[i].sta[0][4] < 0 && data2[i].sta.at(-1)[4] >= 0) temp.i91 = customround(Math.abs(data2[i].sta[0][4]) + Math.abs(data2[i].sta.at(-1)[4] - 9.8));
                 else if (data2[i].sta[0][4] >= 0 && data2[i].sta.at(-1)[4] < 0) temp.i91 = customround(Math.abs(data2[i].sta.at(-1)[4]) + Math.abs(data2[i].sta[0][4] - 9.8));
                 else temp.i91 = customround(Math.abs(data2[i].sta[0][4] - data2[i].sta.at(-1)[4]));
@@ -2157,21 +2209,32 @@ function calc (m) {
                         temp.dup = true;
                     }
                 } else if (data2[i].line == "6542") {
-                    if (data2[i].sta.at(-1)[0] == 7611104 &&　/^7611[235]/.test(data2[i].sta[0].toString())) {
-                        temp.c.skiro.push([data2[i].sta[0][4],data2[i].sta[0][5],data2[i].line]);
-                        continue;
-                    } else if (data2[i].sta[0][0] == 7611104 && /^7611[235]/.test(data2[i].sta.at(-1)[0].toString())) { 
-                        temp.c.skiro.push([data2[i].sta.at(-1)[4],data2[i].sta.at(-1)[5],data2[i].line]);
-                        continue;
-                    } else if ((/^7611[235]/.test(data2[i].sta[0][0].toString()) || /^7611[235]/.test(data2[i].sta.at(-1)[0].toString())) && (data2[i].sta[0][0] != 7611601 && data2[i].sta.at(-1)[0] != 7611601)) {
-                        info.add(0,"社線旅客運賃非設定の区間です。0円として計算します。");
-                        temp.dup = true;
-                        continue;
-                    } else if ((data2[i].sta[0][0] == 7611601 || data2[i].sta.at(-1)[0] == 7611601) && i > 0 && i < data2.length - 1) {
-                        info.add(0,"近鉄線の通過連絡運輸は、松阪・鶴橋間のみの設定です。");
-                        temp.dup = true;
-                    }
-                } else if (data2[i].line == "9520") {
+                            if (data2[i].sta.at(-1)[0] == 7611104 &&　/^7611[235]/.test(data2[i].sta[0].toString())) {
+                                temp.c.skiro.push([data2[i].sta[0][4],data2[i].sta[0][5],data2[i].line]);
+                                continue;
+                            } else if (data2[i].sta[0][0] == 7611104 && /^7611[235]/.test(data2[i].sta.at(-1)[0].toString())) { 
+                                temp.c.skiro.push([data2[i].sta.at(-1)[4],data2[i].sta.at(-1)[5],data2[i].line]);
+                                continue;
+                            } else if ((/^7611[235]/.test(data2[i].sta[0][0].toString()) || /^7611[235]/.test(data2[i].sta.at(-1)[0].toString())) && (data2[i].sta[0][0] != 7611601 && data2[i].sta.at(-1)[0] != 7611601)) {
+                                info.add(0,"社線旅客運賃非設定の区間です。0円として計算します。");
+                                temp.dup = true;
+                                continue;
+                            } else if ((data2[i].sta[0][0] == 7611601 || data2[i].sta.at(-1)[0] == 7611601) && i > 0 && i < data2.length - 1) {
+                                info.add(0,"近鉄線の通過連絡運輸は、松阪・鶴橋間のみの設定です。");
+                                temp.dup = true;
+                            } else if (/^761180[1-5]/.test(data2[i].sta[0][0].toString()) || /^761180[1-5]/.test(data2[i].sta.at(-1)[0].toString())) {
+                                temp.i91 = Math.abs(customround(data2[i].sta.at(-1)[4] - data2[i].sta[0][4]));
+                                temp.i9 = Math.ceil(temp.i91);
+                                temp.c.skiro.push([temp.i91,data.s["6540"].find(e => e[0] <= temp.i9 && temp.i9 <= e[1])[2],data2[i].line]);
+                                if (data2.length > 1 && (i == 0 || i == data2.length - 1)) info.add(0,`社線${(i == 0) ? "発" : "着"}駅別表に＊あり/注意`);
+                                continue;
+                            }
+                            if (data2.length > 1 && (i == 0 || i == data2.length - 1)) {
+                                temp.c.kin = {};
+                                temp.c.kin.st = (i == 0) ? [data2[0].sta.at(-1)[0],data2[0].sta[0][0]] : [data2.at(-1).sta[0][0],data2.at(-1).sta.at(-1)[0]];
+                                if (/^7611158$|^7614261$|^7614271$|^76116(08|16)$|^761180[2-5]$/.test(temp.c.kin.st[1]) && !/^[278]$/.test(ptype)) info.add(0,`社線${(i == 0) ? "発" : "着"}駅別表に＊あり/注意`);
+                            }
+                        } else if (data2[i].line == "9520") {
                     if (i > 0 && i < data2.length - 1) {
                         if (data2[i].sta[0][0] == 8581138 || data2[i].sta.at(-1)[0] == 8581138) {
                             info.add(0,"松浦鉄道の通過連絡運輸は、有田・佐世保間のみの設定です。");
@@ -2580,10 +2643,14 @@ temp.dup = true;
                         }
                     }
                 } if (temp.i6) {
-                    temp.i6 = data2[i].sta.findIndex((e) => e[0] == 441031);
-                    for (let i5 = temp.i6 + 1;i5 < data2[i].sta.length;i5++) data2[i].sta[i5][4] += 0.2;
-                    info.add(0,"尾久経由の営業㌔で計算");
-                }
+                            temp.i6 = data2[i].sta.findIndex((e) => e[0] == 441031);
+                            if (data2[i].sta.at(-1)[4] - data2[i].sta[0][4] > 0) {
+                               for (let i5 = temp.i6 + 1;i5 < data2[i].sta.length;i5++) data2[i].sta[i5][4] += 0.2;
+                            } else {
+                               for (let i5 = temp.i6 + 1;i5 < data2[i].sta.length;i5++) data2[i].sta[i5][4] -= 0.2;
+                            }
+                            info.add(0,"尾久経由の営業㌔で計算");
+                        }
             }
         } else if (data2[i].line == "シンカ") { //山陽新幹線で新大阪発着の場合
             if (data2[i].sta[data2[i].sta.length - 1][0] == 610155 && data2[i].sta[data2[i].sta.length - 2][0] == 610156){
