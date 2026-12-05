@@ -867,7 +867,7 @@ function dst(startId, goalId,es,qs) {　//es関連は、大阪電車特定区間
   dist[goalId] = customround(dist[goalId]);
     console.log(qs2)
   if (flat.length === 0) flat.push(lines[0]);
-  if (typeof es2 === "object" && dist[goalId] < es2.distance && f.fare.kansen.honshu(dist[goalId],4,1) > f.fare.kansen.honshu(es2.distance,4,3));
+  if (typeof es2 === "object" && dist[goalId] < es2.distance && f.fare.kansen.honshu(dist[goalId],4,1) > f.fare.kansen.honshu(es2.distance,4,3)) return es2;
   else if (typeof qs2 === "object" && qs2.lines.length > 0 && dist[goalId] < qs2.distance && f.fare.q(dist[goalId],dist[goalId],3) > f.fare.q(qs2.distance,qs2.distance,2)) return qs2;
   else return {
     distance: dist[goalId],
@@ -1048,7 +1048,12 @@ Object.defineProperty(Number.prototype, 'numtoarr', {
                 temp.d2 = Math.round(temp.d[2] * 15.50 / 100) * 100 + Math.round(temp.d[2] * 1.550 / 10) * 10;
                 temp.d2 += 10;//鉄道バリアフリー料金
             }
-        } else {
+        } else if (d < 601) {
+                    if (p == 4) {
+                        temp.d2 = Math.round((temp.d[2] * 15.50 + (temp.d[1]) * 12.30) / 100) * 100 + Math.round((temp.d[2] * 1.550 + temp.d[1] * 1.23)/ 10) * 10;
+                        temp.d2 += 10;//鉄道バリアフリー料金
+                    }
+                } else {
             console.log("電車特定区間内の301km以上の運賃表が存在しません。");
             temp.d2 = undefined;
         }
@@ -1134,8 +1139,8 @@ Object.defineProperty(Number.prototype, 'numtoarr', {
             if (data.qtokutei[i][0] == d2 && (data.qtokutei[i][1] == d || data.qtokutei[i][1] == "")) return data.qtokutei[i][2];
         } 
     } else if (c == 3) {
-        if (d == 3 || d2 == 4) return 210;
-        else if (d == 10 || d2 == 11) return 320;
+        if (d == 3 && d2 == 4) return 210;
+        else if (d == 10 && d2 == 11) return 320;
     } if (d2 < 101) {
         for (let i = 0;i < data.main.length;i++) {
             if (data.main[i][0] <= d2 && data.main[i][1] >= d2) {
@@ -1590,7 +1595,7 @@ function enter (value,type,sort,s2) {//typeが0なら路線の変更、１なら
     if (m != 1 && k114.t2.tf) display(temp.res, temp.c.kiro, temp.sres[0]);
     return temp.res;
 } 
-let tokuc = [130124,231035,440101,440101,440114,530116,610130,610145,800613,910106,910127];
+let tokuc = [130124,231035,440101,440101,440114,530116,610116,610130,610145,800613,910106,910127];
         function dsts (fst,fin) {
             let dst9 = {lines:[],s1:0};
             for (let i = 0;i < data2.length;i++) {
@@ -3493,9 +3498,10 @@ temp.dup = true;
         } else if (temp.sf[1][2] == 2 && ((/^441081$|^441010$|^441106|^441003$/.test(temp.c.city[1][2]) && temp.c.sh70.ut == 0)) || (/^440106$|^440164$|^440109$/.test(temp.c.city[1][2]) && temp.c.sh70.ts == 0)) temp.c.flag[5] = false;
         else if (temp.sf[1][2] == 3 && ((/^442203$|^441006$|^441005$|^441003$/.test(temp.c.city[3][2]) && temp.c.sh70.ut == 0)) || (/^440106$/.test(temp.c.city[3][2]) && temp.c.sh70.ts == 0)) temp.c.flag[5] = false;
     } if (temp.c.sh70.ts == -1 && temp.c.sh70.ut == -1);
-    else if (temp.c.flag[5] && !(/^2$|^3$/.test(temp.sf[0][2]) || /^2$|^3$/.test(temp.sf[1][2])) && !temp.c.flag[7] && sh70_22) {
-        temp.c.flag[5] = false;
-    } else if (temp.c.flag[5] && (temp.c.sh70.ut == 0 || temp.c.sh70.ts == 0)) info.add(0,"70条区間内等で、最短経路に新幹線が含まれていないため、新幹線非経由扱いとします。");
+    else if (temp.c.flag[5] && ((!(/^2$|^3$/.test(temp.sf[0][2]) || /^2$|^3$/.test(temp.sf[1][2])) && !temp.c.flag[7] && sh70_22)) || (temp.c.sh70.ts == 0 && !/^2$|^3$/.test(temp.sf[0][2]) && !/^2$|^3$/.test(temp.sf[1][2]))) {
+                temp.c.flag[5] = false;
+    } else if (temp.c.flag[5] && temp.c.sh70.ts == 0 && temp.c.sh70.ut == -1) info.add(0,"山手線内または都区内の最短経路に東海幹が含まれていないため、新幹線非経由扱いとします。");
+    else if (temp.c.flag[5] && (temp.c.sh70.ut == 0 || temp.c.sh70.ts == 0)) info.add(0,"70条区間内等で、最短経路に新幹線が含まれていないため、新幹線非経由扱いとします。");
     if (sets.k160 && temp.c.sh70.sn != -1 && temp.c.sh70.sn > 9 && ((temp.c.sh70.sn < 12 && temp.sf[1][2] > 20) || (temp.c.sh70.sn > 11 && temp.sf[0][2] > 20))) {
         temp.c.kiro[0][0] -= 7.6;
         temp.c.kiro[4][0] -= 7.6;
@@ -3593,53 +3599,57 @@ temp.dup = true;
     //else if (temp.c.flag[4]) temp.res = f.fare.kansen.honshu(temp.c.kiro[4][0] + temp.c.kiro[3][0],4,3);//大阪電車特定区間
     else if (temp.c.flag[4] && !temp.c.flag[1] && !temp.c.flag[3]) temp.res = f.fare.kansen.honshu(temp.c.kiro[4][0] + temp.c.kiro[3][0],4,3);//大阪電車特定区間
     else {
-        //temp.c.kiro[0][0]を、1~6から合算するコードはここにあったけど移設
-        if (/[156]/.test(temp.i5) == false) {  //本州のみの場合
-            if (/[2]/.test(temp.i5)) {
-                if (/[34]/.test(temp.i5)) {
-                    if (temp.c.kiro[0][0] == 0) temp.res = f.fare.kansen.honshu(temp.c.kiro[0][1],4,2) +(f.fare.kansen.honshu(temp.c.kiro[2][1],2,2) - f.fare.kansen.honshu(temp.c.kiro[2][1],4,2));
-                    else temp.res = f.fare.kansen.honshu(temp.c.kiro[0][0] + temp.c.kiro[0][2],4,1) + (f.fare.kansen.honshu(temp.c.kiro[2][0] + temp.c.kiro[2][2],2,1) - f.fare.kansen.honshu(temp.c.kiro[2][0] + temp.c.kiro[2][2],4,1));   
-                    /*temp.res = 0;info.add(0,"加算運賃が不明のため計算不可");*/
-                } else if (temp.c.kiro[0][0] == 0) temp.res = f.fare.kansen.honshu(temp.c.kiro[0][1],2,2);
-                else temp.res = f.fare.kansen.honshu(temp.c.kiro[0][0] + temp.c.kiro[0][2],2,1);
-                info.add(0,"2026年改定後の運賃で計算");
-            } else {
-                if (temp.c.kiro[0][0] == 0) temp.res = f.fare.kansen.honshu(temp.c.kiro[0][1],3,2);//地方交通線のみだったら
-                else temp.res = f.fare.kansen.honshu(temp.c.kiro[0][0] + temp.c.kiro[0][2],3,1);
-                if (temp.c.flag[8]) {
-                    for (let i = 0;i < tfaren.length;i++) {
-                        if ((tfaren[i][0] == temp.c.sf[0][0] && tfaren[i][1] == temp.c.sf[1][0]) || (tfaren[i][1] == temp.c.sf[0][0] && tfaren[i][0] == temp.c.sf[1][0])) {
-                            info.add(0,"名古屋鉄道バリアフリー料金区間の特例運賃");
-                            if (Math.abs(temp.res - tfaren[i][2]) < 50) temp.res = tfaren[i][2] - 10;
-                            break;
+                //temp.c.kiro[0][0]を、1~6から合算するコードはここにあったけど移設
+                if (/[156]/.test(temp.i5) == false) {  //本州のみの場合
+                    if (/[2]/.test(temp.i5)) {
+                        if (/[34]/.test(temp.i5)) {
+                            if (temp.c.kiro[0][0] == 0) temp.res = f.fare.kansen.honshu(temp.c.kiro[0][1],4,2) +(f.fare.kansen.honshu(temp.c.kiro[2][1],2,2) - f.fare.kansen.honshu(temp.c.kiro[2][1],4,2));
+                            else if (temp.c.kiro[0][1] > 0 && customround(temp.c.kiro[0][0] + temp.c.kiro[0][1]) <= 10) temp.res = f.fare.kansen.honshu(temp.c.kiro[0][0] + temp.c.kiro[0][1],4,1) + (f.fare.kansen.honshu(temp.c.kiro[2][0] + temp.c.kiro[2][1],2,1) - f.fare.kansen.honshu(temp.c.kiro[2][0] + temp.c.kiro[2][1],4,1));
+                            else temp.res = f.fare.kansen.honshu(temp.c.kiro[0][0] + temp.c.kiro[0][2],4,1) + (f.fare.kansen.honshu(temp.c.kiro[2][0] + temp.c.kiro[2][2],2,1) - f.fare.kansen.honshu(temp.c.kiro[2][0] + temp.c.kiro[2][2],4,1));   
+                            /*temp.res = 0;info.add(0,"加算運賃が不明のため計算不可");*/
+                        } else if (temp.c.kiro[0][0] == 0) temp.res = f.fare.kansen.honshu(temp.c.kiro[0][1],2,2);
+                        else if (temp.c.kiro[0][1] > 0 && customround(temp.c.kiro[0][0] + temp.c.kiro[0][1]) <= 10) temp.res = f.fare.kansen.honshu(customround(temp.c.kiro[0][0] + temp.c.kiro[0][1]),2,2);
+                        else temp.res = f.fare.kansen.honshu(temp.c.kiro[0][0] + temp.c.kiro[0][2],2,1);
+                        info.add(0,"2026年改定後の運賃で計算");
+                    } else {
+                        if (temp.c.kiro[0][0] == 0) temp.res = f.fare.kansen.honshu(temp.c.kiro[0][1],3,2);//地方交通線のみだったら
+                        else if (temp.c.kiro[0][1] > 0 && customround(temp.c.kiro[0][0] + temp.c.kiro[0][1]) <= 10) temp.res = f.fare.kansen.honshu(customround(temp.c.kiro[0][0] + temp.c.kiro[0][1]),3,2);
+                        else temp.res = f.fare.kansen.honshu(temp.c.kiro[0][0] + temp.c.kiro[0][2],3,1);
+                        if (temp.c.flag[8]) {
+                            for (let i = 0;i < tfaren.length;i++) {
+                                if ((tfaren[i][0] == temp.c.sf[0][0] && tfaren[i][1] == temp.c.sf[1][0]) || (tfaren[i][1] == temp.c.sf[0][0] && tfaren[i][0] == temp.c.sf[1][0])) {
+                                    info.add(0,"名古屋鉄道バリアフリー料金区間の特例運賃");
+                                    if (Math.abs(temp.res - tfaren[i][2]) < 50) temp.res = tfaren[i][2] - 10;
+                                    break;
+                                }
+                            } console.log("鉄道バリアフリー料金10円加算区間");
+                            temp.res += 10;
                         }
-                    } console.log("鉄道バリアフリー料金10円加算区間");
-                    temp.res += 10;
+                    }
+                } else if (/[23456]/.test(temp.i5) == false){ //JR北海道のみ
+                    if (temp.c.kiro[0][0] == 0) temp.res = f.fare.hokkaido(temp.c.kiro[0][1],2);
+                    else temp.res = f.fare.hokkaido(temp.c.kiro[0][0] + temp.c.kiro[0][2],1);
+                } else if (/[12346]/.test(temp.i5) == false){ //JR四国のみ
+                    if (temp.c.kiro[0][0] == 0) temp.res = f.fare.shikoku(temp.c.kiro[0][1],temp.c.kiro[0][2],2);
+                    else temp.res = f.fare.shikoku(temp.c.kiro[0][0] + temp.c.kiro[0][1],temp.c.kiro[0][0] + temp.c.kiro[0][2],1);
+                } else if (/[12345]/.test(temp.i5) == false){ //JR九州のみ
+                    if (temp.c.kiro[0][0] == 0) temp.res = f.fare.q(temp.c.kiro[0][1],temp.c.kiro[0][2],2);
+                    else if (temp.c.kiro[0][1] == 0) temp.res = f.fare.q(temp.c.kiro[0][0] + temp.c.kiro[0][1],temp.c.kiro[0][0] + temp.c.kiro[0][2],1);
+                    else temp.res = f.fare.q(temp.c.kiro[0][0] + temp.c.kiro[0][1],temp.c.kiro[0][0] + temp.c.kiro[0][2],3);
+                } else {
+                    if (temp.c.kiro[0][1] > 0 && customround(temp.c.kiro[0][0] + temp.c.kiro[0][1]) <= 10) temp.res = f.fare.kansen.honshu(customround(temp.c.kiro[0][0] + temp.c.kiro[0][1]),3,2);
+                    else temp.res = f.fare.kansen.honshu(temp.c.kiro[0][0] + temp.c.kiro[0][2],4,1);
+                    if (/[2]/.test(temp.i5) == true) {
+                        temp.res += (f.fare.kansen.honshu(temp.c.kiro[2][0] + temp.c.kiro[2][2],2,1) - f.fare.kansen.honshu(temp.c.kiro[2][0] + temp.c.kiro[2][2],4,1));
+                        info.add(0,"2026年改定後の運賃で計算");
+                    } if (/[1]/.test(temp.i5) == true) temp.res += f.fare.kasan(temp.c.kiro[1][0] + temp.c.kiro[1][2],1);
+                    if (/[5]/.test(temp.i5)) {
+                        info.add(3,"児島","宇多津",110);
+                        temp.res += f.fare.kasan(temp.c.kiro[5][0] + temp.c.kiro[5][2],5);
+                    }
+                    if (/[6]/.test(temp.i5)) temp.res += f.fare.kasan(temp.c.kiro[6][0] + temp.c.kiro[6][2],6);
                 }
-            }
-        } else if (/[23456]/.test(temp.i5) == false){ //JR北海道のみ
-            if (temp.c.kiro[0][0] == 0) temp.res = f.fare.hokkaido(temp.c.kiro[0][1],2);
-            else temp.res = f.fare.hokkaido(temp.c.kiro[0][0] + temp.c.kiro[0][2],1);
-        } else if (/[12346]/.test(temp.i5) == false){ //JR四国のみ
-            if (temp.c.kiro[0][0] == 0) temp.res = f.fare.shikoku(temp.c.kiro[0][1],temp.c.kiro[0][2],2);
-            else temp.res = f.fare.shikoku(temp.c.kiro[0][0] + temp.c.kiro[0][1],temp.c.kiro[0][0] + temp.c.kiro[0][2],1);
-        } else if (/[12345]/.test(temp.i5) == false){ //JR九州のみ
-            if (temp.c.kiro[0][0] == 0) temp.res = f.fare.q(temp.c.kiro[0][1],temp.c.kiro[0][2],2);
-            else if (temp.c.kiro[0][1] == 0) temp.res = f.fare.q(temp.c.kiro[0][0] + temp.c.kiro[0][1],temp.c.kiro[0][0] + temp.c.kiro[0][2],1);
-            else temp.res = f.fare.q(temp.c.kiro[0][0] + temp.c.kiro[0][1],temp.c.kiro[0][0] + temp.c.kiro[0][2],3);
-        } else {
-            temp.res = f.fare.kansen.honshu(temp.c.kiro[0][0] + temp.c.kiro[0][2],4,1);
-            if (/[2]/.test(temp.i5) == true) {
-                temp.res += (f.fare.kansen.honshu(temp.c.kiro[2][0] + temp.c.kiro[2][2],2,1) - f.fare.kansen.honshu(temp.c.kiro[2][0] + temp.c.kiro[2][2],4,1));
-                info.add(0,"2026年改定後の運賃で計算");
-            } if (/[1]/.test(temp.i5) == true) temp.res += f.fare.kasan(temp.c.kiro[1][0] + temp.c.kiro[1][2],1);
-            if (/[5]/.test(temp.i5)) {
-                info.add(3,"児島","宇多津",110);
-                temp.res += f.fare.kasan(temp.c.kiro[5][0] + temp.c.kiro[5][2],5);
-            }
-            if (/[6]/.test(temp.i5)) temp.res += f.fare.kasan(temp.c.kiro[6][0] + temp.c.kiro[6][2],6);
-        }
-    } if (temp.c.flag[6]) { //JR東日本線BRTを含むなら
+            } if (temp.c.flag[6]) { //JR東日本線BRTを含むなら
         if ((data2[0].line == "2200" || data2[data2.length - 1].line == "2200") == false || data2.length == 1);//通過連絡運輸の場合とBRT線単独の場合乗継割引非適用
         else {
             temp.res -= 100;
@@ -4057,6 +4067,9 @@ temp.dup = true;
                             if (i2 - 1 != 0 && temp.c.city[0][2] == 440106) {
                                 temp.c.city[0][1][0][0] += 6.8;
                                 temp.c.city[0][1][3][0] += 6.8;
+                            } else if (i2 - 1 != 0 && temp.c.city[0][2] == 441003) {
+                                temp.c.city[0][1][0][0] += 3.6;
+                                temp.c.city[0][1][2][0] += 3.6; 
                             }
                         } temp.c.cityh[2]++;
                     } 
