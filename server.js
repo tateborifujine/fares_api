@@ -1583,24 +1583,24 @@ function enter (value,type,sort,s2) {//typeが0なら路線の変更、１なら
     return temp.res;
 } 
 let tokuc = [130124,231035,440101,440101,440114,530116,610130,610145,800613,910106,910127];
-function dsts (fst,fin) {
-    let dst9 = {lines:[],s1:0};
-    for (let i = 0;i < data2.length;i++) {
-        if (data2[i].line.typec() == 2) {
-            if (dst9.s1 == i);
-            else {
-                let dst8 = dst((fst == void 0 || dst9.s1 > 0) ? data2[dst9.s1].sta[0][0] : fst,data2[i - 1].sta.at(-1)[0]);
-                dst9.lines.push((fst == void 0 || dst9.s1 > 0) ? data2[dst9.s1].sta[0][0] : fst,...dst8.lines,data2[i - 1].sta.at(-1)[0]);
-            } if (i == 0) dst9.lines.push((fst == void 0) ? data2[0].sta[0][0] : fst);
-            dst9.lines.push(data2[i].line);
-            if (data2.length - 1 == i) dst9.lines.push((fin == void 0) ? data2[i].sta.at(-1)[0] : fin);
-            else dst9.s1 = i + 1;
-        } else if (data2.length - 1 == i) {
-            let dst8 = dst((fst == void 0 || dst9.s1 > 0) ? data2[dst9.s1].sta[0][0] : fst,(fin == void 0) ? data2[i].sta.at(-1)[0] : fin);
-            dst9.lines.push((fst == void 0 || dst9.s1 > 0) ? data2[dst9.s1].sta[0][0] : fst,...dst8.lines,(fin == void 0) ? data2[i].sta.at(-1)[0] : fin);
+        function dsts (fst,fin) {
+            let dst9 = {lines:[],s1:0};
+            for (let i = 0;i < data2.length;i++) {
+                if (data2[i].line.typec() == 2) {
+                    if (dst9.s1 == i);
+                    else {
+                        let dst8 = dst((fst == void 0 || dst9.s1 > 0) ? data2[dst9.s1].sta[0][0] : fst,data2[i - 1].sta.at(-1)[0]);
+                        dst9.lines.push((fst == void 0 || dst9.s1 > 0) ? data2[dst9.s1].sta[0][0] : fst,...dst8.lines,data2[i - 1].sta.at(-1)[0]);
+                    } if (i == 0) dst9.lines.push((fst == void 0) ? data2[0].sta[0][0] : fst);
+                    dst9.lines.push(data2[i].line);
+                    if (data2.length - 1 == i) dst9.lines.push((fin == void 0) ? data2[i].sta.at(-1)[0] : fin);
+                    else dst9.s1 = i + 1;
+                } else if (data2.length - 1 == i) {
+                    let dst8 = dst((fst == void 0 || dst9.s1 > 0) ? data2[dst9.s1].sta[0][0] : fst,(fin == void 0) ? data2[i].sta.at(-1)[0] : fin);
+                    dst9.lines.push((fst == void 0 || dst9.s1 > 0) ? data2[dst9.s1].sta[0][0] : fst,...dst8.lines,(fin == void 0) ? data2[i].sta.at(-1)[0] : fin);
+                }
+            } return dst9.lines;
         }
-    } return dst9.lines;
-}
 function calc4 (m) { //DOMからの発火用
     if (sets.dst && data2.length > 0 && data2.at(-1).sta.length > 1) {
                 calc2(m);
