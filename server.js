@@ -4102,8 +4102,8 @@ temp.haifun = ["サッポロビール庭園","ガーラ湯沢","万座・鹿沢�
 analy.f = (fst,fin,v,m,h,yosan_tf) => { //mが0ならselect操作あり、1ならselect操作なし
     if (yosan_tf == void 0) yosan_tf = true;
     if (m == 0) {
-        while (1 < document.getElementsByClassName("line").length) document.getElementsByClassName("line")[1].remove()
-        while (document.getElementsByClassName("sta").length) document.getElementsByClassName("sta")[0].remove();
+        /*while (1 < document.getElementsByClassName("line").length) document.getElementsByClassName("line")[1].remove()
+        while (document.getElementsByClassName("sta").length) document.getElementsByClassName("sta")[0].remove();*/
     } 
     if (h != false) v = henkan.f(v,fst,fin);//カナコードに変換（簡易的だが）
     [data2,temp.co] = [[],[]];
