@@ -1436,6 +1436,7 @@ function enter (value,type,sort,s2) {//typeが0なら路線の変更、１なら
     } /*document.getElementsByClassName('selectline2')[0].scrollTop = document.getElementsByClassName('selectline2')[0].scrollHeight;
     if (sort == void 0 && typeof hosei !== "undefined" && hosei.tf) hosei.f.dom.cre();*/
 } function calc2 (m,k114_tf,k114_tf2) {
+    console.log(k114.ok)
     if (ptype == 9) {
         temp.res2 = 0;
         grouptype.member.a = document.getElementById("member_a").value - 0;
