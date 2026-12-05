@@ -1550,7 +1550,7 @@ function enter (value,type,sort,s2) {//typeが0なら路線の変更、１なら
             } else temp.res = k114.r;
             //enter(data2.length,1,0,[[data2.at(-1).line],[data2.at(-1).sta[0][0]],[data2.at(-1).sta.at(-1)[0],]]);
             //保津峡→和歌山　サンイ-トウカ-オサヒ2-カタマ-オオサ1-カンサ-サクラ-ワカヤ
-            analy.f(k114.t.d2[0].sta[0][0], k114.t.d2.at(-1).sta.at(-1)[0], k114.t.kana, 0);
+            analy.f(k114.t.d2[0].sta[0][0], k114.t.d2.at(-1).sta.at(-1)[0], k114.t.kana, 1);
         } else info.add(0, "規程114条適用の可能性あり");
     } else if (!k114_tf2 && !temp.chakueki && data2[0].sta[0][0].toString().length == 6 && temp.sf[1][0] > 90 && temp.sf[0][0] > 90 && (((temp.c.city[3][0][0] != void 0 && temp.c.kiro[0][0] + temp.c.kiro[0][2] > 100 && temp.c.kiro[0][0] + temp.c.kiro[0][2] < 140 && (20 <= temp.c.kiro[0][0] + temp.c.kiro[0][1] - (temp.c.city[3][1][0][0] + temp.c.city[3][1][0][1] + temp.c.city[3][0][1]) || 20 > temp.c.kiro[0][0] + temp.c.kiro[0][1] - (temp.c.city[3][1][0][0] + temp.c.city[3][1][0][1] + temp.c.city[3][0][1])) && temp.c.kiro[2][0] > 0 && temp.c.kiro[0][0] + temp.c.kiro[0][1] < 120)) || (temp.c.city[1][0][0] != void 0 && 5 <= temp.c.kiro[0][0] + temp.c.kiro[0][1] - (temp.c.city[1][1][0][0] + temp.c.city[1][1][0][1] + temp.c.city[1][0][1]) && temp.c.kiro[0][0] + temp.c.kiro[0][2] > 200 && temp.c.kiro[0][0] + temp.c.kiro[0][2] < 240))) {
         if (k114.ok && k114.ok2 && (/2|3|4|5|6|8|11/.test((temp.c.city[1][0][0] ?? 3).toString()))) {
@@ -1571,7 +1571,7 @@ function enter (value,type,sort,s2) {//typeが0なら路線の変更、１なら
             k114.t2.tf = false;
             analy.f(data2.at(-1).sta.at(-1)[0],data2[0].sta[0][0],JSON.parse(JSON.stringify(k114.t2.kana)).slice(1,-1).reverse().join("-"),1,false,false);
             calc2(1,false,true);
-            analy.f(k114.t2.d2[0].sta[0][0], k114.t2.d2.at(-1).sta.at(-1)[0], k114.t2.kana.slice(1,-1).join("-"),0,false,false);
+            analy.f(k114.t2.d2[0].sta[0][0], k114.t2.d2.at(-1).sta.at(-1)[0], k114.t2.kana.slice(1,-1).join("-"),1,false,false);
             k114.t2.tf = true;
             [temp.sf, temp.c.kiro, data2, info.v] = [JSON.parse(JSON.stringify(k114.t2.sf)), JSON.parse(JSON.stringify(k114.t2.kiro)), JSON.parse(JSON.stringify(k114.t2.d2)), JSON.parse(JSON.stringify(k114.t2.info))];
             if (k114.ok && k114.t.tf) {
