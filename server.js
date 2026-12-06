@@ -2072,8 +2072,7 @@ function calc (m) {
                             info.add(0,"近鉄線の通過連絡運輸は、松阪・鶴橋間のみの設定です。");
                             temp.dup = true;
                         }
-                    } 
-            else if (data2[i].line == "9581") {
+                    } else if (data2[i].line == "9581") {
                         if (data2[i].sta[0][4] < 0 && data2[i].sta.at(-1)[4] >= 0) temp.i91 = customround(Math.abs(data2[i].sta[0][4]) + Math.abs(data2[i].sta.at(-1)[4] - 9.8));
                         else if (data2[i].sta[0][4] >= 0 && data2[i].sta.at(-1)[4] < 0) temp.i91 = customround(Math.abs(data2[i].sta.at(-1)[4]) + Math.abs(data2[i].sta[0][4] - 9.8));
                         else temp.i91 = customround(Math.abs(data2[i].sta[0][4] - data2[i].sta.at(-1)[4]));
@@ -2081,7 +2080,15 @@ function calc (m) {
                         if (sta.skana[data2[i].line].toku.some(e => ((e[0] == data2[i].sta[0][0] && e[1] == data2[i].sta.at(-1)[0]) || (e[1] == data2[i].sta[0][0] && e[0] == data2[i].sta.at(-1)[0])))) {
                             info.add(0,"平成筑豊鉄道/特定運賃適用");
                             temp.c.skiro.push([temp.i91,data.s["9581"][data.s["9581"].findIndex(e => e[0] <= temp.i9 && temp.i9 <= e[1]) - 1][2],data2[i].line]);}
-                        else temp.c.skiro.push([temp.i91,data.s["9581"].find(e => e[0] <= temp.i9 && temp.i9 <= e[1])[2],data2[i].line]);
+                        else if (i == data2.length - 1 && data2[0].line == "9581" && temp.c.skiro.length > 0 && ((/^854120[235]$/.test(data2[0].sta[0][0]) && data2[0].sta.at(-1)[0] == 8541204 && data2.at(-1).sta[0][0] == 8541109 && /^85413(0[1-9]|1[0-5])$/.test(data2.at(-1).sta.at(-1)[0])) || (/^854120[235]$/.test(data2.at(-1).sta.at(-1)[0]) && data2.at(-1).sta[0][0] == 8541204 && data2[0].sta.at(-1)[0] == 8541109 && /^85413(0[1-9]|1[0-5])$/.test(data2[0].sta[0][0])))) {
+                            temp.i91 += temp.c.skiro[0][0];
+                            temp.i9 = Math.ceil(temp.i91);
+                            temp.c.skiro.shift();
+                            temp.c.skiro.push([temp.i91,data.s["9581"].find(e => e[0] <= temp.i9 && temp.i9 <= e[1])[2],data2[i].line]);
+                            info.add(0,"平筑線同士を通算。社とJRで別々の乗車券となります。");
+                        } else {
+                            temp.c.skiro.push([temp.i91,data.s["9581"].find(e => e[0] <= temp.i9 && temp.i9 <= e[1])[2],data2[i].line]);
+                        }
                         if (data2.length == 1);
                         else if (data2.length > 2 && i > 0 && data2.length - 1 > i) {
                             temp.dup = true;
@@ -2096,7 +2103,7 @@ function calc (m) {
                                 info.add(0,"社線側連絡運輸範囲外です。");
                             }
                         }
-                    } else {
+                } else {
                 if (data2[i].line == "6208" && (data2[i].sta[0][0] == 7811721 || data2[i].sta.at(-1)[0] == 7811721) && i > 0 && i < data2.length - 1) {
                     //ハピラインふくい　敦賀・越前花堂/福井間の通過連絡運輸禁止
                     info.add(0,`${sta.skana[data2[i].line].name} ${data2[i].sta[0][1]}-${data2[i].sta.at(-1)[1]}間に通過連絡運輸は設定されていません。`);
@@ -2923,8 +2930,11 @@ temp.dup = true;
                 temp.c.kiro[0][0] -= 0.3;
                 info.add(2,"(環)福島経由","天満");
                 if (temp.c.city[1][0][0] !== 7 && temp.c.city[1][0][0] != undefined) {
-                    temp.c.city[1][1][4][0] -= 0.3;
-                    temp.c.city[1][1][0][0] -= 0.3;
+                    if (temp.c.city[0][0][0] == 7);
+                    else {
+                        temp.c.city[1][1][4][0] -= 0.3;
+                        temp.c.city[1][1][0][0] -= 0.3;
+                    }
                 } else if (temp.c.city[0][0][0] == 7 && temp.c.city[1][0][0] !== 7) {
                     temp.c.city[0][1][4][0] -= 0.3;
                     temp.c.city[0][1][0][0] -= 0.3;
