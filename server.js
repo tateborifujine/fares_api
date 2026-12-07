@@ -2072,6 +2072,31 @@ function calc (m) {
                             info.add(0,"近鉄線の通過連絡運輸は、松阪・鶴橋間のみの設定です。");
                             temp.dup = true;
                         }
+                    } else if (data2[i].line == "6532") {
+                        temp.c.kin = {
+                            tb:[/^7614901$/.test(data2[i].sta[0][0]),/^7614901$/.test(data2[i].sta.at(-1)[0])],
+                            tbk:0
+                        };
+                        if (data2.length > 1 && (i == 0 || i == data2.length - 1)) {
+                            temp.c.kin.st = (i == 0) ? [data2[0].sta.at(-1)[0],data2[0].sta[0][0]] : [data2.at(-1).sta[0][0],data2.at(-1).sta.at(-1)[0]];
+                            if (temp.c.kin.st[0] == 7614139) {
+                                if (!/^76141(4[12]|3[123578])$|^7611158$/.test(temp.c.kin.st[1])) {
+                                    info.add(0,"近鉄線津接続/旅客運賃非設定駅");
+                                    temp.dup = true;
+                                }
+                            } if (/^76142(61|71)$/.test(temp.c.kin.st[1]) && !/^[278]$/.test(ptype)) info.add(0,`社線${(i == 0) ? "発" : "着"}駅別表に＊あり/注意`);
+                        } else if (i > 0 && i < data2.length - 1) {
+                            info.add(0,"近鉄線名古屋-津間に通過連絡運輸の設定はありません。");
+                            temp.dup = true;
+                        }
+                        temp.i91 = Math.abs(data2[i].sta[0][4] - data2[i].sta.at(-1)[4]);
+                        temp.i9 = Math.ceil(customround(temp.i91));
+                        temp.c.skiro.push([temp.i91,data.s["6540"].find(e => e[0] <= temp.i9 && temp.i9 <= e[1])[2],data2[i].line]);
+                        if ((temp.c.kin.tb[0] && data2[i].sta.at(-1)[0] != 7614271) || (data2[i].sta[0][0] != 7614271 && temp.c.kin.tb[1])) {
+                            temp.c.kin.uyi = data2[i].sta.findIndex(e => e[0] == 7614271);
+                            temp.c.kin.tb = Math.ceil(customround(Math.abs((temp.c.kin.tb[0]) ? (data2[i].sta[0][4] - data2[i].sta[temp.c.kin.uyi][4]) : (data2[i].sta.at(-1)[4] - data2[i].sta[temp.c.kin.uyi][4]))));
+                            temp.c.skiro[temp.c.skiro.length - 1][1] += data.s["6532"].find(e => e[0] <= temp.c.kin.tb && temp.c.kin.tb <= e[1])[2];
+                        }
                     } else if (data2[i].line == "9581") {
                         if (data2[i].sta[0][4] < 0 && data2[i].sta.at(-1)[4] >= 0) temp.i91 = customround(Math.abs(data2[i].sta[0][4]) + Math.abs(data2[i].sta.at(-1)[4] - 9.8));
                         else if (data2[i].sta[0][4] >= 0 && data2[i].sta.at(-1)[4] < 0) temp.i91 = customround(Math.abs(data2[i].sta.at(-1)[4]) + Math.abs(data2[i].sta[0][4] - 9.8));
@@ -2081,7 +2106,7 @@ function calc (m) {
                             info.add(0,"平成筑豊鉄道/特定運賃適用");
                             temp.c.skiro.push([temp.i91,data.s["9581"][data.s["9581"].findIndex(e => e[0] <= temp.i9 && temp.i9 <= e[1]) - 1][2],data2[i].line]);}
                         else if (i == data2.length - 1 && data2[0].line == "9581" && temp.c.skiro.length > 0 && ((/^854120[235]$/.test(data2[0].sta[0][0]) && data2[0].sta.at(-1)[0] == 8541204 && data2.at(-1).sta[0][0] == 8541109 && /^85413(0[1-9]|1[0-5])$/.test(data2.at(-1).sta.at(-1)[0])) || (/^854120[235]$/.test(data2.at(-1).sta.at(-1)[0]) && data2.at(-1).sta[0][0] == 8541204 && data2[0].sta.at(-1)[0] == 8541109 && /^85413(0[1-9]|1[0-5])$/.test(data2[0].sta[0][0])))) {
-                            temp.i91 += temp.c.skiro[0][0];
+                            temp.i91 = customround(temp.i91 + temp.c.skiro[0][0]);
                             temp.i9 = Math.ceil(temp.i91);
                             temp.c.skiro.shift();
                             temp.c.skiro.push([temp.i91,data.s["9581"].find(e => e[0] <= temp.i9 && temp.i9 <= e[1])[2],data2[i].line]);
@@ -2226,11 +2251,6 @@ function calc (m) {
                 } else if (data2[i].line == "7553" && data2[i].sta.length == 2) {
                     temp.c.skiro.push([customround(Math.abs(data2[i].sta[0][4] - data2[i].sta[data2[i].sta.length - 1][4])),210,data2[i].line]);
                     continue;
-                } else if (data2[i].line == "6532") {
-                    if (i > 0 && i < data2.length - 1) {
-                        info.add(0,"近鉄線名古屋-津間に通過連絡運輸の設定はありません。");
-                        temp.dup = true;
-                    }
                 } else if (data2[i].line == "6542") {
                             if (data2[i].sta.at(-1)[0] == 7611104 &&　/^7611[235]/.test(data2[i].sta[0].toString())) {
                                 temp.c.skiro.push([data2[i].sta[0][4],data2[i].sta[0][5],data2[i].line]);
@@ -3711,6 +3731,7 @@ temp.dup = true;
         info.add(3,"児島","宇多津",110);
     }
     temp.sres = [0,0]; //[キロ、金額]
+    temp.srw = [0,0];
     if (ptype == 2) temp.i16 = false;
     temp.i12 = 0;
     temp.i23 = [0,0,0,0,0,0,0,0,0,0,0];//["6201の割引","6204の割引","6542の割引（近鉄鶴橋接続）","4551の割引（鹿島神宮接続）","9508","4666","4617","4637","6208","4559","4608"]
@@ -3762,17 +3783,20 @@ temp.dup = true;
         if (data2[1].line == "4608") temp.i22 = Math.ceil(customround(Math.abs(data2[1].sta[0][4] - data2[1].sta[data2[1].sta.length - 1][4])));
         else temp.i22 = Math.ceil(customround(Math.abs(data2[0].sta[data2[0].sta.length - 1][4] - data2[0].sta[0][4])));
         if (((data2[1].line == "4608" && data2[0].sta.at(-1)[0] == 431211 && /^431212$|^431248$|^431213$/.test(data2[0].sta[0][0])) || (data2[0].line == "4608" && data2[1].sta[0][0] == 431211 && /^431212$|^431248$|^431213$/.test(data2[1].sta.at(-1)[0]))) && temp.i22 <= 6) {
-            temp.i23[10] = 10;
-            temp.res -= 10;
-            info.add(0,"西船橋接続・乗継割引／大人20円引");
-        } else if (((data2[1].line == "4608" && data2[0].sta.at(-1)[0] == 431211 && /^431210$|^432603$/.test(data2[0].sta[0][0])) || (data2[0].line == "4608" && data2[1].sta[0][0] == 431211 && /^431210$|^432603$/.test(data2[1].sta.at(-1)[0]))) && temp.i22 <= 6) {
-            temp.i23[10] = 10;
-            info.add(0,"西船橋接続・乗継割引／大人10円引");
-        } else if (((data2[1].line == "4608" && data2[0].sta.at(-1)[0] == 440512 && /^44051[3-8]$/.test(data2[0].sta[0][0])) || (data2[0].line == "4608" && data2[1].sta[0][0] == 440512 && /^44051[3-8]$/.test(data2[1].sta.at(-1)[0]))) && temp.i22 <= 4) {
-            temp.i23[10] = 10;
-            temp.res -= 10;
-            info.add(0,"中野接続・乗継割引／大人20円引");
-        }
+                    //temp.i23[10] = 10;
+                    //temp.res -= 10;
+　　　　　　　　　　temp.srw = [20,10];
+                    info.add(0,"西船橋接続・乗継割引／大人20円引");
+                } else if (((data2[1].line == "4608" && data2[0].sta.at(-1)[0] == 431211 && /^431210$|^432603$/.test(data2[0].sta[0][0])) || (data2[0].line == "4608" && data2[1].sta[0][0] == 431211 && /^431210$|^432603$/.test(data2[1].sta.at(-1)[0]))) && temp.i22 <= 6) {
+                    //temp.i23[10] = 10;
+        　　　　　　temp.srw = [10,10];
+                    info.add(0,"西船橋接続・乗継割引／大人10円引");
+                } else if (((data2[1].line == "4608" && data2[0].sta.at(-1)[0] == 440512 && /^44051[3-8]$/.test(data2[0].sta[0][0])) || (data2[0].line == "4608" && data2[1].sta[0][0] == 440512 && /^44051[3-8]$/.test(data2[1].sta.at(-1)[0]))) && temp.i22 <= 4) {
+                    //temp.i23[10] = 10;
+                    //temp.res -= 10;
+                    temp.srw = [20,10];
+                    info.add(0,"中野接続・乗継割引／大人20円引");
+                }
     } else if (data2.length == 2 && ((data2[1].line == "4617" && data2[1].sta.length > 1) || (data2[0].line == "4617" && data2[0].sta.length > 1))) { //北千住の乗継割引
         let ps2 = (data2[1].line == "4617") ? 0 : 1;
         if (data2[1].line == "4617") temp.i22 = Math.ceil(customround(Math.abs(data2[1].sta[0][4] - data2[1].sta[data2[1].sta.length - 1][4])));
@@ -3924,6 +3948,7 @@ temp.dup = true;
         temp.c.skiro2.splice(temp.c.skiro2.length - 1,1,temp.sres[1] - temp.c.skiro2.at(-1),temp.sres[1]);
     } if (temp.c.skiro2.length > 1) temp.c.skiro2.pop();
     if (temp.sres5 > 0) temp.sres[1] -= temp.sres5;
+    if (temp.srw[0] > 0) temp.sres[1] -= (/^1$|^10$|^11$|^12$|^13$/.test(ptype)) ? temp.srw[1] : temp.srw[0];
     if (ptype == 2 && (customround(temp.c.kiro[0][0] + temp.c.kiro[0][1]) > 100 || temp.i16)) {
         temp.res = Math.floor(temp.res * 0.8 / 10) * 10 + temp.sres[1];
         info.add(0,"JR線学割2割引適用");
