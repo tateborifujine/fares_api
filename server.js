@@ -1696,7 +1696,7 @@ function calc (m) {
         k89:false,
         //sfcity22:-1,
         sh70:{ut:-1,ts:-1,keiyo:-1,sn:-1},
-        sh69:{hinka:-1,kure:-1},
+        sh69:{hinka:-1,kure:-1,osa:-1},
     };
     //temp.i = {kiro:{eigyo:0,calc:0},district:0};
     [data3,data4,temp.toukachange] = [[],[],false];
@@ -2728,6 +2728,12 @@ temp.dup = true;
                 sh70 = true;
                 temp.c.sh70.ut = 0;
             }
+        } else if (data2[i].line === "オオサ2") {
+            if (temp.c.sh69.osa > -1);
+            else if (temp.c.city[0][0][0] == void 0 && temp.c.city[1][0][0] == void 0) temp.c.sh69.osa = 0;
+            else if (temp.c.city[0][0][0] == 7) temp.c.sh69.osa = 1;
+            else if (temp.c.city[1][0][0] == 7) temp.c.sh69.osa = 2;
+            else if (temp.c.city[1][0][0] != void 0) temp.c.sh69.osa = 3;
         }
         if (data2[i].sta[1][6] == undefined || data2[i].sta[1][6] == '') data2[i].sta[1][6] = data2[i].sta[0][6];
         temp.i4 = [data2[i].sta[0][6].numtoarr(),data2[i].sta[1][6].numtoarr()];
@@ -2949,16 +2955,16 @@ temp.dup = true;
                 temp.c.kiro[4][0] -= 0.3;
                 temp.c.kiro[0][0] -= 0.3;
                 info.add(2,"(環)福島経由","天満");
-                if (temp.c.city[1][0][0] !== 7 && temp.c.city[1][0][0] != undefined) {
-                    if (temp.c.city[0][0][0] == 7);
-                    else {
-                        temp.c.city[1][1][4][0] -= 0.3;
-                        temp.c.city[1][1][0][0] -= 0.3;
-                    }
-                } else if (temp.c.city[0][0][0] == 7 && temp.c.city[1][0][0] !== 7) {
-                    temp.c.city[0][1][4][0] -= 0.3;
-                    temp.c.city[0][1][0][0] -= 0.3;
-                }
+if (temp.c.city[1][0][0] !== 7 && temp.c.city[1][0][0] != undefined) {
+                            if (temp.c.city[0][0][0] == 7 || temp.c.sh69.osa);
+                            else {
+                            temp.c.city[1][1][4][0] -= 0.3;
+                            temp.c.city[1][1][0][0] -= 0.3;
+                            }
+                        } else if (temp.c.city[0][0][0] == 7 && temp.c.city[1][0][0] !== 7 && temp.c.sh69.osa < 2) {
+                            temp.c.city[0][1][4][0] -= 0.3;
+                            temp.c.city[0][1][0][0] -= 0.3;
+                        }
             }
         }
         if (data5[data4[i][0].toString()] == undefined) data5[data4[i][0].toString()] = 1;
