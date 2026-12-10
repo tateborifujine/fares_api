@@ -5654,15 +5654,19 @@ j.f.cre = () => {
             j.t.re = (j.t.i6[0] == temp.c.k70[j.t.k70i][1][0]) ? true : false;
             if ((j.t.re == false && data2[i].line == j.t.i6[3][0]) || (j.t.re && data2[i].line == j.t.i6[3].at(-1)));
             else if (j.l.length > 0 && j.l.at(-1)[0] == temp.c.k70[j.t.k70i][0][0]);
-            else if (/^トホシ$|^シヨシ$|^ホクシ$/.test(data2[i].line) && temp.c.k70[j.t.k70i][1][0] == 442207) {
-                j.l.push([441010],[442203],[442207]);
+            else if (/^トホシ$|^シヨシ$|^ホクシ$/.test(data2[i].line) && /^44(2207|010[16])$/.test(temp.c.k70[j.t.k70i][1][0])) {
+                if (temp.c.k70[j.t.k70i][1][0] == 442207) j.l.push([441010],[442203],[442207]);
+                else if (data2[i].sta.at(-1)[0] == 441003) j.l.push([441003],[440101])
+                else j.l.push([440101]);
                 i = j.t.k70i2 - 1;
                 j.t.k70i++;
                 continue;
             } else j.l.push([temp.c.k70[j.t.k70i][0][0]]);
-            if (/^トホシ$|^シヨシ$|^ホクシ$/.test(data2[j.t.k70i2].line) && temp.c.k70[j.t.k70i][0][0] == 442207) {
-                if (j.l.length == 0 || j.l.at(-1)[0] != 442207) j.l.push([442207]);
-                j.l.push([442203],[441010]);
+            if (/^トホシ$|^シヨシ$|^ホクシ$/.test(data2[j.t.k70i2].line) && /^44(2207|010[16])$/.test(temp.c.k70[j.t.k70i][0][0])) {
+                if (temp.c.k70[j.t.k70i][0][0] == 442207 && (j.l.length == 0 || j.l.at(-1)[0] != 442207)) j.l.push([442207]);
+                else if (j.l.length == 0 || /^44010[16]$/.test(j.l.at(-1)[0])) j.l.push([440101]);
+                if (temp.c.k70[j.t.k70i][0][0] == 442207) j.l.push([442203],[441010]);
+                else if (data2[j.t.k70i2].sta[0][0] == 441003) j.l.push([441003]);
                 i = j.t.k70i2 - 1;
                 j.t.k70i++;
                 continue;
