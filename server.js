@@ -5750,6 +5750,7 @@ j.f.cre2 = () => {
     j.t.tx = [...new Array(j.l3.length)].map((_,ir) => (ir + 1).toString() + "." + [...new Array(j.l3[ir].length)].map((_2,ir2) => (j.l3[ir][ir2][0] == 5491121) ? "BRT駅" : j.l3[ir][ir2][1]).join("＋"));
     return j.t.tx;
     } catch (e) {
+        console.error(e);
         return null;
     }
 }
