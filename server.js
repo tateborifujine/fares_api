@@ -1680,8 +1680,8 @@ function calc4 (m) { //DOMからの発火用
         valid:f.valid(),
         ptype:[ptype,ptmap3[ptype]],
         dup:temp.dup,
-        time: new Date().toISOString(),
         mag:jiki;
+        time: new Date().toISOString()
     }
     /*hst.t.i1 = {fst:[data2[0].sta[0][0],data2[0].sta[0][1]],dst:[data2.at(-1).sta.at(-1)[0],data2.at(-1).sta.at(-1)[1]],code:analy.cre().join("-"),type:cretype(),res:temp.res,time:new Date().toLocaleString({ timeZone: 'Asia/Tokyo' })};
     if (hst.d.length > 0 && hst.t.i1.fst[0] == hst.d[0].fst[0] && hst.t.i1.dst[0] == hst.d[0].dst[0] && hst.t.i1.code == hst.d[0].code && hst.t.i1.type == hst.d[0].type && hst.t.i1.res == hst.d[0].res) console.log("前回と同じ経路及び設定で計算されているため保存処理非実施");
