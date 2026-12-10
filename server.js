@@ -2872,7 +2872,7 @@ temp.dup = true;
                 temp.c.kiro[2][0] += data.k70[i2][2];
                 temp.c.kiro[0][0] -= temp.k70b[2][0];
                 temp.c.kiro[0][0] += data.k70[i2][2];
-                if (temp.c.city[1][0][0] != 2) {
+                if (temp.c.city[1][0][0] != 2 && temp.c.city[1][0][0] != void 0) {
                     if (temp.k70b[3][0] > 0) temp.c.city[1][1][3][0] -= temp.k70b[3][0];
                     temp.c.city[1][1][2][0] -= temp.k70b[2][0];
                     temp.c.city[1][1][2][0] += data.k70[i2][2];
