@@ -2910,6 +2910,7 @@ temp.dup = true;
         [5,6,930149,931501,["930121","930149","930122","930147"],3,21.8,6,"熊本-宇土"],
     ];temp.c.t2 = new Array(5).fill(false);
     temp.c.t3 = {};
+    temp.c.tt = new Array(temp.c.t.length).fill(false);
     temp.i16 = true;
     if (temp.c.city[1][0][0] == undefined) temp.i16 = false;
     temp.i17 = false;
@@ -2992,6 +2993,7 @@ if (temp.c.city[1][0][0] !== 7 && temp.c.city[1][0][0] != undefined) {
                             data5[temp.c.t[i2][4][i3]]--;
                             delete temp.c.t3[temp.c.t[i2][4][i3].toString()];
                         }
+                        temp.c.tt[i2] = true;
                         temp.i12 = false;
                         break;
                     }
