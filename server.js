@@ -1647,24 +1647,15 @@ function calc4 (m) { //DOMからの発火用
                                 taneki[1] = taneki2;
                             }
                         }
-                        try {
-                            jiki = j.f.cre();
-                        } catch (e) {
-                            console.error(e);
-                        }
+                        jiki = j.f.cre2();
                         data2 = JSON.parse(temp.dst);
                         info.add(0,"近郊区間/最短経路自動補正");
                         if (m != 1)info.display();
                     }
                  }
             } else calc2(m);
-    if (jiki.length == 0) {
-        try {
-            jiki = j.f.cre();
-        } catch (e) {
-            console.error(e);
-            jiki = null;
-        }
+    if (Array.isArray(jiki) && jiki.length == 0) {
+        jiki = j.f.cre2();
     }
     return {
         fst:[[temp.sf[0][0],temp.sf[0][1]],[data2[0].sta[0][0],data2[0].sta[0][1]]],
@@ -5753,9 +5744,9 @@ j.f.cre2 = () => {
     try {
     j.f.cre();
     j.t.tx = [...new Array(j.l3.length)].map((_,ir) => (ir + 1).toString() + "." + [...new Array(j.l3[ir].length)].map((_2,ir2) => (j.l3[ir][ir2][0] == 5491121) ? "BRT駅" : j.l3[ir][ir2][1]).join("＋"));
-    return "接続駅符号数：" + j.l3.length + "<br>" + j.t.tx.join("<br>");
+    return j.t.tx;
     } catch (e) {
-        return "生成に失敗しました。";
+        return null;
     }
 }
 
