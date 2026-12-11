@@ -1818,6 +1818,7 @@ function calc (m) {
                         }
                 }
                 else if (data2[i].line == "5510" && data2[i].sta.length == 2) i7 = "r2"; //アルピコ交通の連絡運輸のうち、波田発着となる場合は別の範囲データを参照して判定 
+                    else if (data2[i].line == "5559" && data2.length > 1 && (i == 0 || data2.length - 1 == i) && data2[i].sta.length != sta.skana["5559"].sta.length) i7 = "r2"; //愛環線
                 else if (0 < i && i < data2.length - 1 && "tr" in sta.skana[data2[i].line] && sta.skana[data2[i].line].tr != void 0) {
                     i7 = "tr";
                     i72 = "trc";
