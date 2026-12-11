@@ -1657,6 +1657,7 @@ function calc4 (m) { //DOMからの発火用
     if (Array.isArray(jiki) && jiki.length == 0) {
         jiki = j.f.cre2();
     }
+    temp.c.kiro = [...new Array(temp.c.kiro.length)].map((_,ir) => [cr(temp.c.kiro[ir][0]),cr(temp.c.kiro[ir][1]),cr(temp.c.kiro[ir][2])]);
     return {
         fst:[[temp.sf[0][0],temp.sf[0][1]],[data2[0].sta[0][0],data2[0].sta[0][1]]],
         fin:[[temp.sf[1][0],temp.sf[1][1]],[data2.at(-1).sta.at(-1)[0],data2.at(-1).sta.at(-1)[1]]],
