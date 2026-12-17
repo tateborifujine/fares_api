@@ -80,6 +80,7 @@ app.get("/sht", async (req, res) => {
 });
 let window = {};
 let doument = {};
+
 app.get('/f', (req, res) => {
     //analy.f("奥新川","笈川","センサ-トウホ-ハンサ",1);
     try { 
@@ -87,15 +88,17 @@ app.get('/f', (req, res) => {
         sets.k160 = false;
         sets.k16032 = true;
         sets.k70_2 = false;
+        let rrexpk = false; //リアルな経路印字をレスポンスするか？
         if (typeof req.query.k == "string" && req.query.k.length > 0) {
             if (req.query.k[0] == "0") sets.dst = false;
             if (req.query.k?.[1] == "1") sets.k160 = true;
             if (req.query.k?.[2] == "0") sets.k16032 = false;
             if (req.query.k?.[3] == "1") sets.k70_2 = true;
+            if (req.query.k?.[4] == "1") rrexpk = true;
         } sets.tkp = (req.query.tkp === "1") ? true : false;
         settype(req.query.t ?? "0p000111");
         analy.f(req.query.fst,req.query.fin,req.query.kana ?? "",1);
-        res.status(200).json(calc4(1));
+        res.status(200).json(calc4(1,rrexpk));
     } catch (e) {
         console.error(e);
         res.status(500).json({error: e.message,time: new Date().toISOString()});
@@ -448,7 +451,10 @@ henkan.yure = [//表記ゆれ、愛称
     ["-$1ヤマテ2-チユト-ヤマテ1-$2-",["-(アカハ-(?:池袋-|442203-|トキイケ-)?|(?:トウホ|シヨハニ?)-(?:日暮里-|441005-|トキニツ-)?|トウホ2-(?:田端-|441006-|トキハタ-)?)ヤマテ(?:2|1)?-(品川|トミシナ|440106|シンカ|ヒンカシ|ヒンカツ|ヒンカ|トウカ)-"]],
 
     ["-ホクリ-オサマイB-シンカ-",["-ホクリ-(オサキトB?|京都|610116)-シンカ-"]],
-    ["-シンカ-オサマイB-ホクリ-",["-シンカ-(オサキトB?|京都|610116)-ホクリ-"]]
+    ["-シンカ-オサマイB-ホクリ-",["-シンカ-(オサキトB?|京都|610116)-ホクリ-"]],
+
+    ["-$1-カコシ2-カコセイB-キユシ-",["-(イフス|ニツホ)-(鹿児島?中央?-|940125-|カコカオB?-)?カコシ2?-(カコセイB?|940114|((\\(|（)鹿(\\)|）))?川内)-(キユシ|シンカ|新幹線)-"]],
+    ["-キユシ-カコセイB-カコシ2-$1-",["-(?:キユシ|シンカ|新幹線)-(?:カコセイB?|940114|(?:(?:\\(|（)鹿(?:\\)|）))?川内)-カコシ2?-(?:鹿児島?中央?-|940125-|カコカオB?-)?(イフス|ニツホ)-"]]
 ];henkan.k70 = [
     ["チユト-ヤマテ1-ヒンカ",["チユト-ヒンカ"]],
     ["ヒンカ-ヤマテ1-チユト",["ヒンカ-チユト"]],
@@ -498,7 +504,8 @@ henkan.yure = [//表記ゆれ、愛称
 for (let i = 0;i < sta.alltkana.length;i++) {
     if (sta.tkana[sta.alltkana[i]].sta[0][0] == sta.kana[sta.tkana[sta.alltkana[i]].kana].sta[0][0]) henkan.tsta.push([sta.alltkana[i],sta.tkana[sta.alltkana[i]].sta[1][1]]);
     else henkan.tsta.push([sta.alltkana[i],sta.tkana[sta.alltkana[i]].sta[sta.tkana[sta.alltkana[i]].sta.length - 2][1]]);
-};henkan.f = (v,fst,fin) => {
+};
+henkan.f = (v,fst,fin) => {
     [henkan.v,henkan.v2] = [[],[]];
     if (!Array.isArray(v)) {
         henkan.v = v.replace(/\s+/g, "").replaceAll(/[-ー・·]/g,'-');
@@ -562,20 +569,22 @@ for (let i = 0;i < sta.alltkana.length;i++) {
             else if (temp.i62[1].length == 0) henkan.v[i] = temp.i62[0][0];
         }
     } temp.i71 =  [[],[]];
-    temp.i74 = ["ヤマテ2","チクヒ2"];
+    temp.i74 = ["ヤマテ2","チクヒ2","カコシ2"];
     for (let i = 0;i < sta.allkana2.length;i++) {
         temp.i70 = [sta.kana[sta.allkana2[i]].sta.find((e) => e[0] == fst || e[1] == fst || e[2] == fst),sta.kana[sta.allkana2[i]].sta.find((e) => e[0] == fin || e[1] == fin || e[2] == fin)]
         if (temp.i70[0] != void 0) temp.i71[0].push(sta.allkana2[i]);
         if (temp.i70[1] != void 0) temp.i71[1].push(sta.allkana2[i]);
-    } temp.i72 = ["ナリタ2","カシイ2","ハコタ2","オオサ2","チクヒ2","ネムロ2","ヤマテ2"];//重複する印字がある路線たち
+    } temp.i72 = ["ナリタ2","カシイ2","ハコタ2","オオサ2","チクヒ2","ネムロ2","ヤマテ2","カコシ2"];//重複する印字がある路線たち
     //console.log(JSON.parse(JSON.stringify(temp.i71)));
     if (temp.i71[0].length == 0);
     else {
         temp.i73 = false;
         for (let i = 0;i < temp.i72.length;i++) {
-            if (temp.i71[0].includes(temp.i72[i]) && henkan.v[0] != temp.i72[i] && ((henkan.v.length == 1  && henkan.v[0].substring(0,3) == temp.i72[i].substring(0,3))|| henkan.v[1] == temp.i72[i].substring(0,3))) {
-                henkan.v[0] = temp.i72[i];
-                temp.i73 = true;  
+            if (temp.i71[0].includes(temp.i72[i]) && henkan.v[0] != temp.i72[i] && ((henkan.v.length == 1  && henkan.v[0].substring(0,3) == temp.i72[i].substring(0,3))|| henkan.v[0] == temp.i72[i].substring(0,3))) {
+                if (temp.i72[i] == "ハコタ2" && (henkan.v[0] == "ハコタオ" || henkan.v[0] == "ハコタモ"));
+                else henkan.v[0] = temp.i72[i];
+                temp.i73 = true; 
+                //console.log(temp.i72[i])
                 break;    
             }
         } if (temp.i73);
@@ -585,15 +594,22 @@ for (let i = 0;i < sta.alltkana.length;i++) {
             else if (/^日暮里$|^上野$|^秋葉原$|^神田$|^東京$|^シヨハ.?$|^ソウフ.?$|^チユト$|^トウカ$|^シンカ$|^トホシ$|^ホクシ$|^シヨシ$/.test(henkan.v[1]) || (henkan.v.length === 1 && sta.kana["トウホ"].sta.findIndex((e) => fin == e[0] || fin == e[1] || fin == e[2]) < 6)) henkan.v.splice(0,1,"トウホ2","ヤマテ2","トウホ");
             else henkan.v.splice(0,1,"トウホ2","トウホ");
         } else if (((sta.kana[temp.i71[0][0]].name3 == "" && /^ナカサウ$|^ナカサキ$/.test(henkan.v[0]) == false) || temp.i74.includes(temp.i71[0][0])) && henkan.v[0] != temp.i71[0][0]) {
-            if (henkan.v[0].substring(0,3) == temp.i71[0][0].substring(0,3)) henkan.v[0] = temp.i71[0][0];
-            else if (temp.i71[0].length == 1 && ((temp.i71[0][0] == "チクヒ2" && /^9508$|^9509$/.test(henkan.v[0])) == false)) henkan.v.unshift(temp.i71[0][0]);
+            if (henkan.v[0].substring(0,3) == temp.i71[0][0].substring(0,3)) {
+                if (/*/^スイク2$/.test(temp.i71[0][0]) &&*/ (temp.i71[1].length == 0 || !temp.i71[1].includes(temp.i71[0][0])) && henkan.v[0] == temp.i71[0][0].substring(0,3)) {
+                    henkan.v.unshift(temp.i71[0][0]);
+                } else henkan.v[0] = temp.i71[0][0];
+            } else if (temp.i71[0].length == 1 && ((temp.i71[0][0] == "チクヒ2" && /^9508$|^9509$/.test(henkan.v[0])) == false)) henkan.v.unshift(temp.i71[0][0]);
+            
         }
     } if (temp.i71[1].length == 0);
     else {
         temp.i73 = false;
         for (let i = 0;i < temp.i72.length;i++) {
-            if (temp.i71[1].includes(temp.i72[i]) && henkan.v[henkan.v.length - 1] != temp.i72[i] && ((henkan.v.length == 1 && temp.i72[i].substring(0,3) == henkan.v[0]) || temp.i72[i].substring(0,3) == henkan.v[henkan.v.length - 2])) {
-                henkan.v[henkan.v.length - 1] = temp.i72[i];
+            //console.log(temp.i72[i],...henkan.v)
+            if (temp.i71[1].includes(temp.i72[i]) && henkan.v[henkan.v.length - 1] != temp.i72[i] && ((henkan.v.length == 1 && temp.i72[i].substring(0,3) == henkan.v[0]) || temp.i72[i].substring(0,3) == henkan.v[henkan.v.length - 1])) {
+                if (temp.i72[i] == "ハコタ2" && (henkan.v.at(-1) == "ハコタオ" || henkan.v.at(-1) == "ハコタモ"));
+                else henkan.v[henkan.v.length - 1] = temp.i72[i];
+                //console.log(temp.i72[i])
                 temp.i73 = true;
                 break;    
             }
@@ -606,33 +622,30 @@ for (let i = 0;i < sta.alltkana.length;i++) {
             else if (/^日暮里$|^上野$|^秋葉原$|^神田$|^東京$|^シヨハ.?$|^ソウフ.?$|^チユト$|^トウカ$|^シンカ$|^トホシ$|^ホクシ$|^シヨシ$/.test(henkan.v[henkan.v.length - 2]) || (henkan.v.length === 1 && sta.kana["トウホ"].sta.findIndex((e) => fst == e[0] || fst == e[1] || fst == e[2]) < 6)) henkan.v.splice(henkan.v.length - 1,1,"トウホ","ヤマテ2","トウホ2");
             else henkan.v.splice(henkan.v.length - 1,1,"トウホ","トウホ2");
         } else if (((sta.kana[temp.i71[1][0]].name3 == "" && /^ナカサウ$|^ナカサキ$/.test(henkan.v.at(-1)) == false) || temp.i74.includes(temp.i71[1][0])) && henkan.v[henkan.v.length - 1] != temp.i71[1][0]) {
-            if (henkan.v[henkan.v.length - 1].substring(0,3) == temp.i71[1][0].substring(0,3)) henkan.v[henkan.v.length - 1] = temp.i71[1][0];
-            else if (temp.i71[1].length == 1 && ((temp.i71[1][0] == "チクヒ2" && /^9508$|^9509$/.test(henkan.v.at(-1))) == false)) henkan.v.push(temp.i71[1][0]);
+            if (henkan.v[henkan.v.length - 1].substring(0,3) == temp.i71[1][0].substring(0,3)) {
+                if (/*/^スイク2$/.test(temp.i71[1][0]) && */(temp.i71[0].length == 0 || !temp.i71[0].includes(temp.i71[1][0])) && henkan.v.at(-1) == temp.i71[1][0].substring(0,3)) {
+                    henkan.v.push(temp.i71[1][0]);
+                } else henkan.v[henkan.v.length - 1] = temp.i71[1][0];
+            } else if (temp.i71[1].length == 1 && ((temp.i71[1][0] == "チクヒ2" && /^9508$|^9509$/.test(henkan.v.at(-1))) == false)) henkan.v.push(temp.i71[1][0]);
         }
     } //console.log(JSON.parse(JSON.stringify(henkan.v))); 
     if (henkan.v.length == 1 && henkan.v[0] != "トホシ" && henkan.v[0] != "トウホ4") {
         temp.i72 = ["ネムロ2","ハコタ2","カシイ2","ナリタ2","トウホ2","チクヒ2","オサヒ2","オオサ2","カコシ2","シンエ3"];
         temp.i722 = ["","ハコタ","カシイ","ナリタ","トウホ","","","オオサ1","",""]; 
         for (let i = 0;i < temp.i72.length;i++) {
-            if (temp.i71[0].includes(temp.i72[i]) && temp.i71[1].includes(temp.i72[i])) {
+            if (temp.i71[0].includes(temp.i722[i]) && temp.i71[1].includes(temp.i722[i])) {
+                henkan.v[0] = temp.i722[i];
+                break;
+            } else if (temp.i71[0].includes(temp.i72[i]) && temp.i71[1].includes(temp.i72[i])) {
                 henkan.v[0] = temp.i72[i];
                 break;
             } else if (temp.i722[i] == "") continue; 
-            else if (temp.i71[0].includes(temp.i722[i]) && temp.i71[1].includes(temp.i722[i])) {
-                henkan.v[0] = temp.i722[i];
-                break;
-            }
-        } if (temp.i71[0][0] == "ハコタ" && temp.i71[0][1] == "ハコタ2" && temp.i71[1][0] == "ハコタ" && temp.i71[1][1] == "ハコタ2") henkan.v[0] = "ハコタ";
-        else if (temp.i71[0][0] == "ナカサ" && temp.i71[0][1] == "ナカサ2" && temp.i71[1][0] == "ナカサ" && temp.i71[1][1] == "ナカサ2") henkan.v[0] = "ナカサ";
+        } /*if (temp.i71[0][0] == "ハコタ" && temp.i71[0][1] == "ハコタ2" && temp.i71[1][0] == "ハコタ" && temp.i71[1][1] == "ハコタ2") henkan.v[0] = "ハコタ";
+        else */if (temp.i71[0][0] == "ナカサ" && temp.i71[0][1] == "ナカサ2" && temp.i71[1][0] == "ナカサ" && temp.i71[1][1] == "ナカサ2") henkan.v[0] = "ナカサ";
     } return henkan.v.join('-');
 };function getIsDuplicate(arr1, arr2) {
   return [...arr1, ...arr2].filter(item => arr1.includes(item) && arr2.includes(item));
 };henkan.space = (fst,fin) => {
-    let dst3 = auto.f.ex4(fst,fin);
-    console.log(dst3);
-    if (dst3.length > 0) {
-        return dst3.join('-');
-    }
     temp.fst = {d:[],l:[],l2:{}};
     temp.fin = {d:[],l:[],l2:{}};
     for (let i = 0;i < sta.allkana2.length;i++) {
@@ -644,6 +657,10 @@ for (let i = 0;i < sta.alltkana.length;i++) {
             temp.fin.d = JSON.parse(JSON.stringify(temp.i70[1]));
             temp.fin.l.push(sta.allkana2[i]);
         }
+    }
+    let dst3 = auto.f.ex4(fst,fin,2);
+    if (dst3.length > 0) {
+        return dst3.join('-');
     }
     temp.i71 = getIsDuplicate(temp.fst.l,temp.fin.l);
     if (temp.i71.length > 0) return temp.i71[0];
@@ -1614,7 +1631,7 @@ let tokuc = [130124,231035,440101,440101,440114,530116,610116,610130,610145,8006
                 }
             } return dst9.lines;
         }
-function calc4 (m) { //DOMからの発火用
+function calc4 (m,rrexpk) { //DOMからの発火用
     let jiki = [];
     if (sets.dst && data2.length > 0 && data2.at(-1).sta.length > 1) {
                 calc2(m);
@@ -1668,6 +1685,7 @@ function calc4 (m) { //DOMからの発火用
         sfare:temp.sres[1],
         kana:analy.cre(),
         via:exp.keiyu(),
+        via2:(rrexpk) ? exp.keiyu(analy.cre(true,1),1) : [],
         info:[...new Array(info.v.length)].map((_,ir) => info.v[ir][1]),
         valid:f.valid(),
         ptype:[ptype,ptmap3[ptype]],
@@ -1826,6 +1844,7 @@ function calc (m) {
                 else if (i7 == "r99");
                 else if (i7 == "r98") {
                     temp.rok = false;
+                    temp.dup = true;
                     info.add(0,"連絡運輸区域外");
                 } else if (i7 in sta.skana[data2[i].line]) { //data2.length == 1で社線単独券の場合を除外
                     let i9dal; //連絡運輸範囲判定用に書いた
@@ -2066,13 +2085,14 @@ function calc (m) {
                                     temp.dup = true;
                                 }
                             } else if (temp.c.kin.st[0] == 7613318) {
-                                if (/^761310[2-9]$|^7613225$|^7611439$|^76135(4[0-9]|5[0-4])$/.test(temp.c.kin.st[1])) {
+                                if (/^761310[1-9]$|^7613225$|^7611439$|^76135(4[0-9]|5[0-4])$/.test(temp.c.kin.st[1])) {
                                     info.add(0,"近鉄線柏原接続/旅客運賃非設定駅");
                                     temp.dup = true;
                                 }
                             } else if (temp.c.kin.st[0] == 7613545) {
                                 if (!/^7611439$|^76135(4[0-9]|5[0-4])$/.test(temp.c.kin.st[1])) {
                                     info.add(0,"近鉄線吉野口接続/旅客運賃非設定駅");
+                                    temp.dup = true;
                                 }
                             }
                             if (/^761310[2-9]$|^7613225$/.test(temp.c.kin.st[1]) && !/^[278]$/.test(ptype)) info.add(0,`社線${(i == 0) ? "発" : "着"}駅別表に＊あり/注意`);
@@ -2088,7 +2108,7 @@ function calc (m) {
                         if (data2.length > 1 && (i == 0 || i == data2.length - 1)) {
                             temp.c.kin.st = (i == 0) ? [data2[0].sta.at(-1)[0],data2[0].sta[0][0]] : [data2.at(-1).sta[0][0],data2.at(-1).sta.at(-1)[0]];
                             if (temp.c.kin.st[0] == 7614139) {
-                                if (!/^76141(4[12]|3[123578])$|^7611158$/.test(temp.c.kin.st[1])) {
+                                if (!/^76141(4[012]|3[123578])$|^7611158$/.test(temp.c.kin.st[1])) {
                                     info.add(0,"近鉄線津接続/旅客運賃非設定駅");
                                     temp.dup = true;
                                 }
@@ -2273,7 +2293,7 @@ function calc (m) {
                             } else if ((data2[i].sta[0][0] == 7611601 || data2[i].sta.at(-1)[0] == 7611601) && i > 0 && i < data2.length - 1) {
                                 info.add(0,"近鉄線の通過連絡運輸は、松阪・鶴橋間のみの設定です。");
                                 temp.dup = true;
-                            } else if (/^761180[1-5]/.test(data2[i].sta[0][0].toString()) || /^761180[1-5]/.test(data2[i].sta.at(-1)[0].toString())) {
+                            } else if (/^761180[1-5]/.test(data2[i].sta[0][0].toString()) && /^761180[1-5]/.test(data2[i].sta.at(-1)[0].toString())) {
                                 temp.i91 = Math.abs(customround(data2[i].sta.at(-1)[4] - data2[i].sta[0][4]));
                                 temp.i9 = Math.ceil(temp.i91);
                                 temp.c.skiro.push([temp.i91,data.s["6540"].find(e => e[0] <= temp.i9 && temp.i9 <= e[1])[2],data2[i].line]);
@@ -2388,6 +2408,7 @@ temp.dup = true;
         else data4 = data4.concat(JSON.parse(JSON.stringify(data2[i].sta.slice(0,data2[i].sta.length - 1))));
 
         let sh70 = false;
+        if ("hkana" in data2[i]) delete data2[i].hkana;
         if ("hosei" in data2[i]) {
             console.log(`${data2[i].line}に補正禁止が設定されています`);
             if (data2[i].line == "トウホ") {
@@ -2417,6 +2438,7 @@ temp.dup = true;
                         data2[i].sta = data2[i].sta.reverse();
                         for (let i5 = 1;i5 < data2[i].sta.length;i5++) data2[i].sta[i5 - 1][6] = data2[i].sta[i5][6];
                     } info.add(2,"埼京線","東北線");
+                    data2[i].hkana = "トウホ";
                 }
             }
         } else if (data2[i].line == "ヒンカ") {
@@ -2442,6 +2464,7 @@ temp.dup = true;
                         data2[i].sta = data2[i].sta.reverse();
                         for (let i5 = 1;i5 < data2[i].sta.length;i5++) data2[i].sta[i5 - 1][6] = data2[i].sta[i5][6];
                     } info.add(2,"品鶴線","東海道線");
+                    data2[i].hkana = "トウカ";
                 } else if (data2.length < 1);
                 else if (i > 0 && data2[i - 1].line == "トウカ" && (i + 1  == data2.length || data2[i + 1].line != "シンカ")) temp.c.sh69.hinka = 0;
                 else if (data2.length - 1 > i && data2[i + 1].line == "トウカ" && (i == 0 || data2[i - 1].line != "シンカ")) temp.c.sh69.hinka = 1;
@@ -2476,8 +2499,13 @@ temp.dup = true;
                     if (data2[i].sta3[0][1] == "蘇我") {
                         data2[i].sta = data2[i].sta.reverse();
                         for (let i5 = 1;i5 < data2[i].sta.length;i5++) data2[i].sta[i5 - 1][6] = data2[i].sta[i5][6];
-                        info.add(2,"京葉線","内房線・総武線");
-                    } else info.add(2,"京葉線","総武線・内房線");
+                        info.add(2,"京葉線","外房線・総武線");
+                        data2[i].hkana = "ソトホ,ソウフ";
+                    } else {
+                        info.add(2,"京葉線","総武線・外房線");
+                        data2[i].hkana = "ソウフ,ソトホ";
+                    }
+                    
                 } else if (i > 0 && data2[i - 1].line == "ソウフ") temp.c.sh70.keiyo = 0;
                 else if (data2.length - 1 > i && data2[i + 1].line == "ソウフ") temp.c.sh70.keiyo = 1;
                 /*else if (data2.length > 2 && (data2[0].line == "ソウフ" || data2[0].line == "ソウフ2")  && data2[0].sta[0][7]?.[0] == 2) temp.c.sh70.keiyo = 2;
@@ -2524,7 +2552,7 @@ temp.dup = true;
                                 data2[i + 1].sta.push(data2[i + 1].sta[0]);//京都着の場合
                                 data2[i + 1].sta[0][6] = 332; //なんかここnullだとエラー吐くのでとりあえず入れとく
                                 data2[i + 1].hkana = "";
-                            } data2[i].hkana = "ホクリ,541409,コセイ,610115,トウカ";
+                            } data2[i].hkana = "ホクリ,コセイ,トウカ";
                             temp.toukachange = true;
                         } else {
                             for (let i3 = 0; i3 < data2[i + 1].sta.length; i3++) {
@@ -2543,10 +2571,11 @@ temp.dup = true;
                     } else {
                         if (temp.i14[0] == "シンカ") {
                             data2[i - 1].sta = JSON.parse(JSON.stringify(data2[i - 1].sta.slice(0, data2[i - 1].sta.length - 1)));
+                            if (data2[i - 1].sta.length == 1) data2[i - 1].sta.push(data2[i - 1].sta[0]);
                             temp.c.kiro[3][0] -= 67.7; //米原-京都の距離
                             temp.c.kiro[0][0] -= 67.7;
                             if (data2[i - 1].sta.length == 1) data2[i - 1].hkana = "";
-                            data2[i].hkana = "トウカ,610115,コセイ,541409,ホクリ";
+                            data2[i].hkana = "トウカ,コセイ,ホクリ";
                         } else {
                             for (let i3 = 0; i3 < data2[i - 1].sta.length; i3++) {
                                 if (data2[i - 1].sta[i3][0] == 610115) {
@@ -2555,7 +2584,7 @@ temp.dup = true;
                                     temp.c.kiro[0][0] -= 62.2;
                                     break;
                                 }
-                            } data2[i].hkana = "コセイ,541409,ホクリ";
+                            } data2[i].hkana = "コセイ,ホクリ";
                         }
                     } info.add(2, "北陸線", "湖西線");
                 }
@@ -2892,24 +2921,24 @@ temp.dup = true;
                     if ([440101,441003].every(e => k70st.includes(e))) temp.c.flag[5] = false;
                     console.log(k70st)
                 }
-                info.add(0,`70条区間補正(${i11}/${temp.c.k70[i11][0][0]}-${temp.c.k70[i11][1][0]})`);
+                info.add(0,`70条区間補正(${i11 + 1}/${nodes?.[temp.c.k70[i11][0][0]]?.name ?? temp.c.k70[i11][0][0]}-${nodes?.[temp.c.k70[i11][1][0]]?.name ?? temp.c.k70[i11][1][0]})`);
             }
         } else temp.c.flag[7] = false; //2026.09.13追記、あってるか知らぬ
     } else temp.c.flag[7] = false;
     data5 = {};
     temp.c.t = [//分岐駅通過特例用データ格納位置
         //[始点からの最小駅数,終着からの最小駅数,重複判明駅,分岐先路線の最初の駅,[履歴を削除する駅],どれぐらい判定をスキップするか,削除距離,削除する距離の会社,区間名称]
-        [3,4,441004,441101,["441004","441003"],1,4.4,2,"上野-日暮里"],
-        [2,3,301129,301152,["301131"],0,6,2,"長岡-宮内"],
-        [3,4,220811,231512,["220810","220811"],1,9.6,2,"山形-羽前千歳"],
-        [2,3,220811,221601,["220810"],0,3.8,2,"山形-北山形"],
-        [2,3,231006,421439,["231007"],0,9.8,2,"郡山-安積永盛"],
-        [3,4,411013,411091,["411012","411013"],1,23.4,2,"宇都宮-宝積寺"],
-        [3,4,530142,530522,["530142","530116"],1,6.6,3,"名古屋-金山"],
-        [5,6,650609,650402,["650608","650609","650610","650611"],3,31.8,4,"岡山-倉敷"],
-        [4,5,650631,651112,["650608","650631","650627"],2,14.6,4,"岡山-東岡山"],
-        [2,3,912031,912041,["912032"],0,3.2,2,"長崎-浦上"],
-        [5,6,930149,931501,["930121","930149","930122","930147"],3,21.8,6,"熊本-宇土"],
+        [3,4,441004,441101,["441004","441003"],1,4.4,2,"上野-日暮里",[441003,441018]],
+            [2,3,301129,301152,["301131"],0,6,2,"長岡-宮内",[301131,301215]],
+                [3,4,220811,231512,["220810","220811"],1,9.6,2,"山形-羽前千歳",[220810,220816]],
+                [2,3,220811,221601,["220810"],0,3.8,2,"山形-北山形",[220810,220816]],
+                [2,3,231006,421439,["231007"],0,9.8,2,"郡山-安積永盛",[231007,411027]],
+                [3,4,411013,411091,["411012","411013"],1,23.4,2,"宇都宮-宝積寺",[411012,411021]],
+                [3,4,530142,530522,["530142","530116"],1,6.6,3,"名古屋-金山",[530116,530140]],
+                [5,6,650609,650402,["650608","650609","650610","650611"],3,31.8,4,"岡山-倉敷",[650608,650614]],
+                [4,5,650631,651112,["650608","650631","650627"],2,14.6,4,"岡山-東岡山",[650608,610623]],
+                [2,3,912031,912041,["912032"],0,3.2,6,"長崎-浦上",[912032,912024]],
+                [5,6,930149,931501,["930121","930149","930122","930147"],3,21.8,6,"熊本-宇土",[930121,930143]],
     ];temp.c.t2 = new Array(5).fill(false);
     temp.c.t3 = {};
     temp.c.tt = new Array(temp.c.t.length).fill(false);
@@ -3494,7 +3523,7 @@ if (temp.c.city[1][0][0] !== 7 && temp.c.city[1][0][0] != undefined) {
                 temp.c.kiro[2][0] += i2d;
                 temp.c.kiro[0][0] -= temp.k70b2[0][2][0];
                 temp.c.kiro[0][0] += i2d;
-                info.add(0,`70条区間補正(発駅方/${temp.c.k70[0][1][0]}-${temp.sf10[0][0]})`);
+                info.add(0,`70条区間補正(発駅方/${nodes?.[temp.sf10[0][0]].name ?? temp.sf10[0][0]}-${nodes?.[temp.c.k70[0][1][0]]?.name ?? temp.c.k70[0][1][0]})`);
             } if (temp.c.flag[5] && temp.c.sh70.ut == 0 && [440101,441003].every(e => temp.c.k70s[0].stations.includes(e))) temp.c.flag[5] = false;
             sh70_22 = false;
         } else if (temp.sf[0][2] == 3) {
@@ -3521,7 +3550,7 @@ if (temp.c.city[1][0][0] !== 7 && temp.c.city[1][0][0] != undefined) {
                 temp.c.kiro[2][0] += i2d;
                 temp.c.kiro[0][0] -= temp.k70b2[1][2][0];
                 temp.c.kiro[0][0] += i2d;
-                info.add(0,`70条区間補正(着駅方/${temp.c.k70.at(-1)[0][0]}-${temp.sf10[1][0]})`);
+                info.add(0,`70条区間補正(着駅方/${nodes?.[temp.c.k70.at(-1)[0][0]].name ?? temp.c.k70.at(-1)[0][0]}-${nodes?.[temp.sf10[1][0]].name ?? temp.sf10[1][0]})`);
             } if (temp.c.flag[5] && temp.c.sh70.ut == 0 && [440101,441003].every(e => temp.c.k70s[1].stations.includes(e))) temp.c.flag[5] = false;
             sh70_22 = false;
         } else if (temp.sf[1][2] == 3) {
@@ -3610,8 +3639,8 @@ if (temp.c.city[1][0][0] !== 7 && temp.c.city[1][0][0] != undefined) {
             }
     if (data2.length < 2);
     else if (Array.isArray(data2.at(-1).sta.at(-1)[7]) && temp.sf[1][2] == data2.at(-1).sta.at(-1)[7][0] && temp.sfcity[data2.at(-1).sta.at(-1)[7][0]] != data2.at(-1).sta.at(-1)[0]) {
-        //console.log(273783)
-        if (sta.shinka.some(e => e == data2.at(-1).line || e == data2.at(-2).line)) {
+        ;//console.log(273783)
+        /*if (sta.shinka.some(e => e == data2.at(-1).line || e == data2.at(-2).line)) {
             for (let i8 = 0;i8 < sta.bk.length;i8++) {
                 if (sta.bk[i8][0] == temp.sfcity[data2.at(-1).sta.at(-1)[7][0]] && data2.at(-1).sta[0][0] == sta.bk[i8][1]) temp.c.sfcity22 = 1;
                 else if (sta.bk[i8][1] == temp.sfcity[data2.at(-1).sta.at(-1)[7][0]] && data2.at(-1).sta[0][0] == sta.bk[i8][0]) temp.c.sfcity22 = 0;
@@ -3623,7 +3652,7 @@ if (temp.c.city[1][0][0] !== 7 && temp.c.city[1][0][0] != undefined) {
                     } break;
                 }
             }
-        }
+        }*/
     } else if (Array.isArray(data2[0].sta[0][7]) && temp.sf[0][2] == data2[0].sta[0][7][0] && temp.sfcity[data2[0].sta[0][7][0]] != data2[0].sta[0][0]) {
         //console.log(273784)
         if (sta.shinka.some(e => e == data2[0].line || e == data2[1].line)) {
@@ -3779,15 +3808,20 @@ if (temp.c.city[1][0][0] !== 7 && temp.c.city[1][0][0] != undefined) {
             temp.i23[1] = 10;
             info.add(0,`あいの風と氷見/城端/高山線との乗継割引により大人${temp.i23[1]}円引`);
         }
-    } else if (data2.length == 2 && ((data2[0].line == "オオサ1" && data2[1].line == "6542" && data2[1].sta.length > 1) || (data2[0].line == "6542" && data2[1].line == "オオサ1" && data2[0].sta.length > 1))) { //近鉄線・鶴橋接続の乗継割引
-        if (data2[1].line == "6542") temp.i22 = Math.ceil(customround(Math.abs(data2[1].sta[0][4] - data2[1].sta[data2[1].sta.length - 1][4])));
-        else temp.i22 = Math.ceil(customround(Math.abs(data2[0].sta[data2[0].sta.length - 1][4] - data2[0].sta[0][4])));
-        if (customround(temp.c.kiro[0][0]) <= 3 && temp.i22 <= 3)  {
-            temp.i23[2] = 10;
-            temp.res -= 10;
-            info.add(0,"近鉄線鶴橋接続・乗継割引／大人20円引");
-        }
-    } else if (data2.length == 2 && ((data2[0].sta[0][0] == 6271213 && data2.at(-1).sta.at(-1)[0] == 430404) || (data2[0].sta[0][0] == 430404 && data2.at(-1).sta.at(-1)[0] == 6271213))) {
+    } else if (data2.length == 2 && ((data2[0].line == "オオサ1" && data2[1].line == "6542" && data2[1].sta.length > 1) || (data2[0].line == "6542" && data2[1].line == "オオサ1" && data2[0].sta.length > 1) || (data2[0].line == "カンサ" && data2[1].line == "6540" && data2[1].sta[0][0] == 7613318 && data2[1].sta.length > 1) || (data2[0].line == "6540" && data2[1].line == "カンサ" && data2[0].sta.at(-1)[0] == 7613318 && data2[0].sta.length > 1))) { //近鉄線・鶴橋、柏原接続の乗継割引
+                let kini = 0;
+                if (data2[1].line == "6542" || data2[1].line == "6540") {
+temp.i22 = Math.ceil(customround(Math.abs(data2[1].sta[0][4] - data2[1].sta[data2[1].sta.length - 1][4])));
+        kini = 1;
+}
+                else temp.i22 = Math.ceil(customround(Math.abs(data2[0].sta[data2[0].sta.length - 1][4] - data2[0].sta[0][4])));
+                if (customround(temp.c.kiro[0][0]) <= 3 && temp.i22 <= 3)  {
+                    /*temp.i23[(data2[kini].line == "6540") ? 11 : 2] = 10;
+                    temp.res -= 10;*/
+                    temp.srw = [20,10];
+                    info.add(0,`近鉄線${(data2[kini].line == "6540") ? "柏原" : "鶴橋"}接続・乗継割引／大人20円引`);
+                }
+            } else if (data2.length == 2 && ((data2[0].sta[0][0] == 6271213 && data2.at(-1).sta.at(-1)[0] == 430404) || (data2[0].sta[0][0] == 430404 && data2.at(-1).sta.at(-1)[0] == 6271213))) {
         temp.i23[3] = 50;
         info.add(0,"鹿島スタ接続荒野台・鹿島神宮間大人50円引");
     } else if (data2.length == 2 && ((data2[0].line == "チクヒ2" && data2[1].line == "9508" && data2[1].sta.length > 1) || (data2[0].line == "9508" && data2[1].line == "チクヒ2" && data2[0].sta.length > 1))) { //姪浜接続の乗継割引
@@ -3824,28 +3858,31 @@ if (temp.c.city[1][0][0] !== 7 && temp.c.city[1][0][0] != undefined) {
                     info.add(0,"中野接続・乗継割引／大人20円引");
                 }
     } else if (data2.length == 2 && ((data2[1].line == "4617" && data2[1].sta.length > 1) || (data2[0].line == "4617" && data2[0].sta.length > 1))) { //北千住の乗継割引
-        let ps2 = (data2[1].line == "4617") ? 0 : 1;
-        if (data2[1].line == "4617") temp.i22 = Math.ceil(customround(Math.abs(data2[1].sta[0][4] - data2[1].sta[data2[1].sta.length - 1][4])));
-        else temp.i22 = Math.ceil(customround(Math.abs(data2[0].sta[data2[0].sta.length - 1][4] - data2[0].sta[0][4])));
-        if (data2[ps2].sta.some(e => e[0] == 441102)); //南千住を通過する場合は対象外
-        else if (data2[ps2].sta[(ps2 == 0) ? data2[ps2].sta.length - 1 : 0][0] == 441104) {
-            if (customround(temp.c.kiro[0][0]) <= 3 && temp.i22 <= 3) {
-                temp.res -= 10;　//多分JR区間だけ10円引
-                info.add(0,"綾瀬接続・乗継割引／大人10円引");
-            }
-        } else if (data2[ps2].sta[(ps2 == 0) ? data2[ps2].sta.length - 1 : 0][0] == 441103 && customround(temp.c.kiro[0][0]) <= 10 && temp.i22 <= 5)  {
-            temp.i23[6] = 10;
-            temp.res -= 10;
-            info.add(0,"北千住接続・乗継割引／大人20円引");
-        }
-    } else if (data2.length == 2 && ((data2[1].line == "4637" && data2[1].sta.length > 1 && /^6411101$|^6411119$/.test(data2[1].sta[0][0]))) || (data2[0].line == "4637" && data2[0].sta.length > 1 && /^6411101$|^6411119$/.test(data2[0].sta.at(-1)[0]))) { //小田急新宿または登戸接続の乗継割引
-        if (data2[1].line == "4637") temp.i22 = Math.ceil(customround(Math.abs(data2[1].sta[0][4] - data2[1].sta[data2[1].sta.length - 1][4])));
-        else temp.i22 = Math.ceil(customround(Math.abs(data2[0].sta[data2[0].sta.length - 1][4] - data2[0].sta[0][4])));
-        if (customround(temp.c.kiro[0][0]) <= 3 && temp.i22 <= 4)  {
-            temp.i23[7] = 10;
-            info.add(0,"新宿または登戸接続・乗継割引／大人10円引");
-        }
-    } else if (data2.length == 2 && ((data2[1].line == "6208" && data2[1].sta.length > 1 && data2[1].sta[0][0] == 7811731) || (data2[0].line == "6208" && data2[0].sta.length > 1 && data2[0].sta.at(-1)[0] == 7811731))) {
+                let ps2 = (data2[1].line == "4617") ? 0 : 1;
+                if (data2[1].line == "4617") temp.i22 = Math.ceil(customround(Math.abs(data2[1].sta[0][4] - data2[1].sta[data2[1].sta.length - 1][4])));
+                else temp.i22 = Math.ceil(customround(Math.abs(data2[0].sta[data2[0].sta.length - 1][4] - data2[0].sta[0][4])));
+                if (data2[ps2].sta.some(e => e[0] == 441102)); //南千住を通過する場合は対象外
+                else if (data2[ps2].sta[(ps2 == 0) ? data2[ps2].sta.length - 1 : 0][0] == 441104) {
+                    if (customround(temp.c.kiro[0][0]) <= 3 && temp.i22 <= 3) {
+                        //temp.res -= 10;　//多分JR区間だけ10円引
+                        temp.srw = [10,10];
+                        info.add(0,"綾瀬接続・乗継割引／大人10円引");
+                    }
+                } else if (data2[ps2].sta[(ps2 == 0) ? data2[ps2].sta.length - 1 : 0][0] == 441103 && customround(temp.c.kiro[0][0]) <= 10 && temp.i22 <= 5)  {
+                    /*temp.i23[6] = 10;
+                    temp.res -= 10;*/
+                    temp.srw = [20,10];
+                    info.add(0,"北千住接続・乗継割引／大人20円引");
+                }
+            } else if (data2.length > 1 && ((data2.at(-1).line == "4637" && data2.at(-1).sta.length > 1 && /^6411101$|^6411119$/.test(data2.at(-1).sta[0][0])) || (data2[0].line == "4637" && data2[0].sta.length > 1 && /^6411101$|^6411119$/.test(data2[0].sta.at(-1)[0])))) { //小田急新宿または登戸接続の乗継割引
+                if (data2.at(-1).line == "4637") temp.i22 = Math.ceil(customround(Math.abs(data2.at(-1).sta[0][4] - data2.at(-1).sta.at(-1)[4])));
+                else temp.i22 = Math.ceil(customround(Math.abs(data2[0].sta[data2[0].sta.length - 1][4] - data2[0].sta[0][4])));
+                if (customround(temp.c.kiro[0][0]) <= 3 && temp.i22 <= 4)  {
+                    //temp.i23[7] = 10;
+                    temp.srw = [10,10];
+                    info.add(0,"新宿または登戸接続・乗継割引／大人10円引");
+                }
+            } else if (data2.length == 2 && ((data2[1].line == "6208" && data2[1].sta.length > 1 && data2[1].sta[0][0] == 7811731) || (data2[0].line == "6208" && data2[0].sta.length > 1 && data2[0].sta.at(-1)[0] == 7811731))) {
                 if (data2[1].line == "6208") temp.i22 = Math.ceil(customround(Math.abs(data2[1].sta[0][4] - data2[1].sta[data2[1].sta.length - 1][4])));
                 else temp.i22 = Math.ceil(customround(Math.abs(data2[0].sta[data2[0].sta.length - 1][4] - data2[0].sta[0][4])));
                 let bf = temp.res;
@@ -4417,9 +4454,10 @@ if (i < temp.co2.length - 1 && temp.co2[i + 1] == "ヨサン") temp.co2.splice(i
                 else temp.co2.splice(i,0,"610917");//放出接続
                 i += 2;
             } else if (i < temp.co2.length - 1 && temp.co2[i + 1] == "カタマ") {
-                if ((i > 0 && /新大阪|610155|オサシオ|トウカ|シンカ/.test(temp.co2[i - 1])) || (i == 0 && -1 < sta.kana["オサヒ"].sta.findIndex((e) => e[0] == 610918) <sta.kana["オサヒ"].sta.findIndex((e) => e[0] == fst || e[1] == fst || e[2] == fst))) temp.co2.splice(i + 1,0,"610918");//鴫野接続
-                else temp.co2.splice(i + 1,0,"610917");//放出接続
-                i++;
+                        let i610918 = sta.kana["オサヒ"].sta.findIndex((e) => e[0] == 610918);
+                        if ((i > 0 && /新大阪|610155|オサシオ|トウカ|シンカ/.test(temp.co2[i - 1])) || (i == 0 && -1 < i610918 && i610918 < sta.kana["オサヒ"].sta.findIndex((e) => e[0] == fst || e[1] == fst || e[2] == fst))) temp.co2.splice(i + 1,0,"610918");//鴫野接続
+                        else temp.co2.splice(i + 1,0,"610917");//放出接続
+                        i++;
             }
         } //console.log(temp.co2,i);
     }
@@ -4756,295 +4794,420 @@ function typec2(i,t) {
     else temp.co4[2] = sta.kana[temp.co2[i + 1]];
     return temp.co4[1];
 };let tkp2 = ["クレ","エチコ","アコウ","ウノ","ナカサ2"];
-analy.cre = (tkp_temp) => { //data2からカナコードを生成-
-    if (data2.length < 1) return [];
-    [temp.cd2,temp.cd] = [[data2[0].sta[0][0]],new Array()];
-    let tkp_ok = sets.tkp ?? false;
-    if (tkp_temp == true) tkp_ok = true;
-    for (let i = 0;i < data2.length;i++) temp.cd2.push(data2[i].line,data2[i].sta[data2[i].sta.length - 1][0]);
-    toho:for (let i = 0;i < temp.cd2.length;i++) {
-        if (typeof temp.cd2[i] == 'number') {
-            temp.i21 = false;
-            if (i > 0 && sta.shinka.indexOf(temp.cd2[i - 1]) != -1) {
-                try{
-                    temp.cd.push(sta.kana[temp.cd2[i - 1]].sta.find((e) => e[0] == temp.cd2[i])[2] + 'B');
-                } catch(e) {
-                    if(temp.cd2[i].toString().length == 7 && i + 1 < temp.cd2.length && sta.allskana2.includes(temp.cd2[i + 1])) {
-                        temp.cd.push(sta.kana[temp.cd2[i - 1]].sta.find((e) => e[0] == temp.i22)[2] + 'B');
+analy.cre = (tkp_temp,ha) => { //data2からカナコードを生成
+                if (data2.length < 1) return [];
+            [temp.cd2,temp.cd] = [[data2[0].sta[0][0]],new Array()];
+            let tkp_ok = sets.tkp ?? false;
+            ha = ha ?? 0;
+            if (tkp_temp == true) tkp_ok = true;
+            for (let i = 0;i < data2.length;i++) {
+                temp.cd2.push(data2[i].line,data2[i].sta[data2[i].sta.length - 1][0]);     
+            } 
+            let cdi = [0,temp.cd2.length];
+            if (ha == 1) {
+                temp.tk70 = JSON.parse(JSON.stringify(temp.c.k70));
+                if (temp.tk70.length > 0 && temp.tk70[0][3] == void 0) temp.tk70.shift();
+                else if (temp.tk70.length > 0 && temp.tk70.at(-1)[3] == void 0) temp.tk70.pop();
+                if (temp.tk70.length > 0 && temp.tk70[0][0][3] == null) temp.tk70 = [];
+                temp.tk70i = 0;
+                if (temp.sf[0][2] < 12) {
+                    temp.sct1 = data2.findIndex(e => e.sta.some(e => e[0] == temp.c.city[(temp.sf[0][2] == 3) ? 2 : 0][2]));
+                    if (data2[temp.sct1].sta.at(-1)[0] == temp.c.city[(temp.sf[0][2] == 3) ? 2 : 0][2]) cdi[0] = temp.sct1 * 2 + 2;
+                    else cdi[0] = temp.sct1 * 2;
+                    if (/^441(106|010)/.test(temp.c.city[(temp.sf[0][2] == 3) ? 2 : 0][2]) && !/トホシ|シヨシ|ホクシ/.test(data2[cdi[0] / 2].line)) {
+                        //let cdi2 = JSON.stringify(JSON.parse(data2)).slice(0,temp.sct1);
+                        if (JSON.parse(JSON.stringify(data2)).slice(0,temp.sct1).some(e => /トホシ|シヨシ|ホクシ/.test(e.line))) {
+                        /*if (/トホシ|シヨシ|ホクシ/.test(temp.cd2[cdi[0] - 1]))*/ temp.cd.push("トミトウB","トホシ","トキウエB")}
                     }
-                } temp.i21 = true;
-            } else if (i < temp.cd2.length - 1 && sta.shinka.indexOf(temp.cd2[i + 1]) != -1) {
-                try{
-                    temp.cd.push(sta.kana[temp.cd2[i + 1]].sta.find((e) => e[0] == temp.cd2[i])[2] + 'B');
-                } catch(e){
-                    if(temp.cd2[i].toString().length == 7 && i > 0 && sta.allskana2.includes(temp.cd2[i - 1])) {
-                        temp.i22 = sta.skana[temp.cd2[i - 1]].sta.find((e) => e[0] == temp.cd2[i])[6];
-                        temp.cd.push(sta.kana[temp.cd2[i + 1]].sta.find((e) => e[0] == temp.i22)[2] + 'B');
-                    }
-                } temp.i21 = true;
-            } else if (temp.cd2[i] == 910106 && i > 0 && i < temp.cd2.length - 1 && ((temp.cd2[i - 1] == 'ニツホ' && temp.cd2[i + 1] == "カコシ") || (temp.cd2[i - 1] == "カコシ" || temp.cd2[i + 1] == "ニツホ"))) {
-                if (!tkp_ok) temp.cd.push('モシコラ');
-                continue;
-            } else if (i > 0 && i < temp.cd2.length - 1 && ((temp.cd2[i - 1] == 'オオサ2' && temp.cd2[i + 1] == "カンサ") || (temp.cd2[i + 1] == "オオサ2" && temp.cd2[i - 1] == "カンサ") || (temp.cd2[i + 1] == "オオサ1" && temp.cd2[i - 1] == "オオサ2") || (temp.cd2[i + 1] == "オオサ2" && temp.cd2[i - 1] == "オオサ1"))) {
-                if (tkp_ok) continue;
-                temp.i41 = sta.kana[temp.cd2[i - 1]].sta.find((e) => e[0] == temp.cd2[i]);
-                if (temp.i41[0] != 610130 && temp.i41[0] != 620832) temp.cd.push(temp.i41[2]);//大阪と今宮の場合は接続駅を省略
-                continue;
-            } if (i < temp.cd2.length - 1 && !isNaN(Number(temp.cd2[i])) && temp.cd2[i + 1].toString().length == 4 && sta.allskana2.includes(temp.cd2[i + 1].toString()) && i > 0 && !isNaN(Number(temp.cd2[i - 1])) && temp.cd2[i - 1].toString().length == 4 && sta.allskana2.includes(temp.cd2[i - 1].toString())) {
-                /*console.log("sis");//ここを消すと2番目の私鉄連絡コードが消える
-                for (let i2 = 0;i2 < sta.allskana2.length;i2++) {
-                    if ((sta.skana2[sta.allskana2[i2]].sta == temp.cd2[i] || sta.skana2[sta.allskana2[i2]].sta2 == temp.cd2[i]) && temp.cd2[i - 1] == sta.skana2[sta.allskana2[i2]].code) temp.cd.push(sta.allskana2[i2]);
-                }*/ for (let i2 = 0;i2 < sta.allskana2.length;i2++) {
-                    if ((sta.skana2[sta.allskana2[i2]].sta == temp.cd2[i] || sta.skana2[sta.allskana2[i2]].sta2 == temp.cd2[i]) && temp.cd2[i + 1] == sta.skana2[sta.allskana2[i2]].code) temp.cd.push(sta.allskana2[i2]);
+                } if (temp.sf[1][2] < 12) {
+                    temp.sct2 = data2.findIndex(e => e.sta.some(e => e[0] == temp.c.city[(temp.sf[1][2] == 3) ? 3 : 1][2]));
+                    if (data2[temp.sct2].sta[0][0] == temp.c.city[(temp.sf[1][2] == 3) ? 3 : 1][2]) cdi[1] = temp.sct2 * 2;
+                    else cdi[1] = temp.sct2 * 2 + 2;
+                    cdi[1]++;
                 }
-                continue;
-            } else {if (i > 0 && !isNaN(Number(temp.cd2[i - 1])) && temp.cd2[i - 1].toString().length == 4 && sta.allskana2.includes(temp.cd2[i - 1].toString()) /*&& !(i + 1 < temp.cd2.length && temp.cd2[i + 1].toString().length == 4 && sta.allskana2.includes(temp.cd2[i + 1].toString()))*/) {
-                for (let i2 = 0;i2 < sta.allskana2.length;i2++) {
-                    if ((sta.skana2[sta.allskana2[i2]].sta == temp.cd2[i] || sta.skana2[sta.allskana2[i2]].sta2 == temp.cd2[i]) && sta.skana2[sta.allskana2[i2]].code == temp.cd2[i - 1]) {
-                        //console.log(temp.cd,temp.cd2,sta.allskana2[i2]);
-                        if (temp.cd.length > 0 && temp.cd[temp.cd.length - 1].toString().length == 4 && !isNaN(Number(temp.cd[temp.cd.length - 1])) && temp.cd[temp.cd.length - 1] != sta.allskana2[i2]) {
-                            if (i > 1 && sta.skana2[temp.cd[temp.cd.length - 1]].sta2 != temp.cd2[i] && sta.skana2[temp.cd[temp.cd.length - 1]].sta != temp.cd2[i] && sta.skana2[temp.cd[temp.cd.length - 1]].sta2 != temp.cd2[i - 2] && sta.skana2[temp.cd[temp.cd.length - 1]].sta != temp.cd2[i - 2]) temp.cd[temp.cd.length - 1] = sta.allskana2[i2];
-                            else temp.cd.push(sta.allskana2[i2]);
-                        } else if (temp.cd[temp.cd.length - 1].toString().length == 5 && temp.cd[temp.cd.length - 1].charAt(4) == "B") {
-                            if (temp.cd.length > 1 && temp.cd[temp.cd.length - 2] == sta.allskana2[i2]);
-                            else if (temp.cd.length > 1 && sta.allskana2.indexOf(temp.cd[temp.cd.length - 2]) && sta.skana2[temp.cd[temp.cd.length - 2]].code == sta.skana2[sta.allskana2[i2]].code) {
-                                temp.cd.splice(temp.cd.length - 1,0,sta.allskana2[i2]);
-                            } else temp.cd.push(sta.allskana2[i2]);
-                        } else temp.cd[temp.cd.length - 1] = sta.allskana2[i2];
-                        if (temp.cd.length > 1 && temp.cd[temp.cd.length - 1] === temp.cd[temp.cd.length - 2]) temp.cd.pop();
-                        continue toho;
-                    }
-                }
-            }
-                if (i < temp.cd2.length - 1 && !isNaN(Number(temp.cd2[i])) && temp.cd2[i + 1].toString().length == 4 && sta.allskana2.includes(temp.cd2[i + 1].toString())) {
-                for (let i2 = 0;i2 < sta.allskana2.length;i2++) {
-                    if ((sta.skana2[sta.allskana2[i2]].sta == temp.cd2[i] || sta.skana2[sta.allskana2[i2]].sta2 == temp.cd2[i]) && sta.skana2[sta.allskana2[i2]].code == temp.cd2[i + 1]) {
-                        i++;
-                        temp.cd.push(sta.allskana2[i2]);
-                        continue toho;
-                    }
-                }
-            }}
-            temp.i19 = false;
-            if (tkp_ok) {
-            if (i < temp.cd2.length - 1 && sta.alltkanam.indexOf(temp.cd2[i + 1]) != -1) {
-                for (let i2 = 0;i2 < sta.alltkana.length;i2++) {
-                    if (sta.tkana[sta.alltkana[i2]].kana == temp.cd2[i + 1] && sta.tkana[sta.tkana[sta.alltkana[i2]].pair].none == temp.cd2[i]) {
-                        //console.log(...temp.cd);
-                        if (tkp2.includes(temp.cd2[i + 1])) {
-                            if (i > 1 && sta.tkana[sta.alltkana[i2]].b != temp.cd2[i - 1] && !sta.shinka.includes(temp.cd2[i - 1])) temp.cd.push(temp.cd2[i + 1]);
-                            else temp.cd.push(sta.alltkana[i2]);
-                            temp.i19 = true;
-                            break;
-                        }
-                        if (!(i > 1 && sta.tkana[sta.alltkana[i2]].b == temp.cd2[i - 1])) break;
-                        let tkp = [sta.kana[temp.cd2[i - 1]].sta.findIndex(e => e[0] == temp.cd2[i - 2]),sta.kana[temp.cd2[i - 1]].sta.findIndex(e => e[0] == sta.tkana[sta.alltkana[i2]].none),sta.kana[temp.cd2[i - 1]].sta.findIndex(e => e[0] == temp.cd2[i])];
-                        if ((tkp[0] < tkp[2] && tkp[1] < tkp[2]) || (tkp[0] > tkp[2] && tkp[1] > tkp[2])) {
-                        temp.i19 = true;
-                        temp.cd.push(sta.alltkana[i2]);
-                    　　//console.log(...temp.cd);
-                        break;}
-                    }
-                }
-            } if (i > 0 && sta.alltkanam.indexOf(temp.cd2[i - 1]) != -1) {
-                for (let i2 = 0;i2 < sta.alltkana.length;i2++) {
-                    if (sta.tkana[sta.alltkana[i2]].kana == temp.cd2[i - 1] && sta.tkana[sta.tkana[sta.alltkana[i2]].pair].none == temp.cd2[i]) {
-                        let tkp3 = tkp2.includes(temp.cd2[i - 1]);
-                        if ((!tkp3) && (!(temp.cd2.length > i + 1 && sta.tkana[sta.alltkana[i2]].b == temp.cd2[i + 1]))) {
-                            if (temp.cd.at(-1) == temp.cd2[i - 1]) temp.cd[temp.cd.length - 1] = temp.cd2[i - 1];
-                            else if (temp.cd.at(-1).length == 5);
-                            else temp.cd.push(sta.alltkana[i2]);
-                            break;
-                        };
-                        let tkp = new Array(3);
-                        //console.log(tkp3,sta.tkana[sta.alltkana[i2]].b == temp.cd2[i + 1]);
-                        if (!(tkp3 && sta.tkana[sta.alltkana[i2]].b != temp.cd2[i + 1])) tkp = [sta.kana[temp.cd2[i + 1]].sta.findIndex(e => e[0] == temp.cd2[i]),sta.kana[temp.cd2[i + 1]].sta.findIndex(e => e[0] == sta.tkana[sta.alltkana[i2]].none),sta.kana[temp.cd2[i + 1]].sta.findIndex(e => e[0] == temp.cd2[i + 2])];
-                        if (!(tkp3 && sta.tkana[sta.alltkana[i2]].b != temp.cd2[i + 1]) && (tkp[0] < tkp[1] && tkp[0] < tkp[2]) || (tkp[0] > tkp[1] && tkp[0] > tkp[2])) {
-                            //console.log(...temp.cd)
-                            if (temp.cd2[i - 2] == sta.tkana[sta.alltkana[i2]].none) {
-                                if (temp.cd.at(-1) == temp.cd2[i - 1]) temp.cd.splice(temp.cd.length - 1,1,sta.tkana[sta.alltkana[i2]].pair,sta.alltkana[i2]);
-                                else if (temp.cd.at(-1) == sta.tkana[sta.alltkana[i2]].pair) temp.cd.push(sta.alltkana[i2]);
-                                else temp.cd.push(sta.tkana[sta.alltkana[i2]].pair,sta.alltkana[i2]);
-                            } else {
-                                if (temp.cd[temp.cd.length - 1] == temp.cd2[i - 1]) temp.cd[temp.cd.length - 1] = sta.alltkana[i2];
-                                else temp.cd.push(sta.alltkana[i2]);
+            } 
+            toho:for (let i = cdi[0];i < cdi[1];i++) {
+                if (typeof temp.cd2[i] == 'number') {
+                    temp.i21 = false;
+                    if (i > 0 && sta.shinka.indexOf(temp.cd2[i - 1]) != -1) {
+                        try{
+                            temp.cd.push(sta.kana[temp.cd2[i - 1]].sta.find((e) => e[0] == temp.cd2[i])[2] + 'B');
+                        } catch(e) {
+                            if(temp.cd2[i].toString().length == 7 && i + 1 < temp.cd2.length && sta.allskana2.includes(temp.cd2[i + 1])) {
+                               temp.cd.push(sta.kana[temp.cd2[i - 1]].sta.find((e) => e[0] == temp.i22)[2] + 'B');
                             }
-                            //console.log(...temp.cd);
-                            break;
-                        } else if (tkp3){
-                            //console.log(temp.cd2[i - 1],[...temp.cd2],[...temp.cd])
-                            //console.log(...temp.cd);
-                            if (temp.cd.at(-1) == sta.tkana[sta.alltkana[i2]].pair || (temp.cd.length > 1 && temp.cd.at(-1).length == 5 && temp.cd.at(-2) == sta.tkana[sta.alltkana[i2]].pair)) {
-                                if (!(i < 3 || sta.tkana[sta.alltkana[i2]].b == temp.cd2[i - 3])) {
-                                    temp.cd[temp.cd.length - 1] = temp.cd2[i - 1];
-                                } else {
-                                    let tkp = new Array(3);
-                                    if (temp.cd2.length > 3 && i > 2) tkp = [sta.kana[temp.cd2[i - 3]].sta.findIndex(e => e[0] == temp.cd2[i - 4]),sta.kana[temp.cd2[i - 3]].sta.findIndex(e => e[0] == sta.tkana[sta.tkana[sta.alltkana[i2]].pair].none),sta.kana[temp.cd2[i - 3]].sta.findIndex(e => e[0] == temp.cd2[i - 2])];
-                                    if (temp.cd2.length > 2 && ((tkp[0] < tkp[2] && tkp[1] < tkp[2]) || (tkp[0] > tkp[2] && tkp[1] > tkp[2]))) {
-                                        if (temp.cd.length > 0 && temp.cd.at(-1).toString().at(-1) == "B") temp.cd.splice(temp.cd.length - 1,0,sta.alltkana[i2]);
-                                        else temp.cd.push(sta.alltkana[i2]);
-                                    } else if (temp.cd.length > 1 && temp.cd.at(-1).length == 5 && temp.cd.at(-2) == sta.tkana[sta.alltkana[i2]].pair) temp.cd.splice(temp.cd.length - 2,1,temp.cd2[i - 1]);
-                                    else temp.cd[temp.cd.length - 1] = temp.cd2[i - 1];
-                                    //console.log(...temp.cd);
+                        } temp.i21 = true;
+                    } else if (i < temp.cd2.length - 1 && sta.shinka.indexOf(temp.cd2[i + 1]) != -1) {
+                        try{
+                            temp.cd.push(sta.kana[temp.cd2[i + 1]].sta.find((e) => e[0] == temp.cd2[i])[2] + 'B');
+                        } catch(e){
+                            if(temp.cd2[i].toString().length == 7 && i > 0 && sta.allskana2.includes(temp.cd2[i - 1])) {
+                                temp.i22 = sta.skana[temp.cd2[i - 1]].sta.find((e) => e[0] == temp.cd2[i])[6];
+                                temp.cd.push(sta.kana[temp.cd2[i + 1]].sta.find((e) => e[0] == temp.i22)[2] + 'B');
+                            }
+                        } temp.i21 = true;
+                    } else if (temp.cd2[i] == 910106 && i > 0 && i < temp.cd2.length - 1 && ((temp.cd2[i - 1] == 'ニツホ' && temp.cd2[i + 1] == "カコシ") || (temp.cd2[i - 1] == "カコシ" || temp.cd2[i + 1] == "ニツホ"))) {
+                        if (!tkp_ok) temp.cd.push('モシコラ');
+                        continue;
+                    } else if (i > 0 && i < temp.cd2.length - 1 && ((temp.cd2[i - 1] == 'オオサ2' && temp.cd2[i + 1] == "カンサ") || (temp.cd2[i + 1] == "オオサ2" && temp.cd2[i - 1] == "カンサ") || (temp.cd2[i + 1] == "オオサ1" && temp.cd2[i - 1] == "オオサ2") || (temp.cd2[i + 1] == "オオサ2" && temp.cd2[i - 1] == "オオサ1"))) {
+                        if (tkp_ok) continue;
+                        temp.i41 = sta.kana[temp.cd2[i - 1]].sta.find((e) => e[0] == temp.cd2[i]);
+                        if (temp.i41[0] != 610130 && temp.i41[0] != 620832) temp.cd.push(temp.i41[2]);//大阪と今宮の場合は接続駅を省略
+                        continue;
+                    } if (i < temp.cd2.length - 1 && !isNaN(Number(temp.cd2[i])) && temp.cd2[i + 1].toString().length == 4 && sta.allskana2.includes(temp.cd2[i + 1].toString()) && i > 0 && !isNaN(Number(temp.cd2[i - 1])) && temp.cd2[i - 1].toString().length == 4 && sta.allskana2.includes(temp.cd2[i - 1].toString())) {
+                        /*console.log("sis");//ここを消すと2番目の私鉄連絡コードが消える
+                        for (let i2 = 0;i2 < sta.allskana2.length;i2++) {
+                            if ((sta.skana2[sta.allskana2[i2]].sta == temp.cd2[i] || sta.skana2[sta.allskana2[i2]].sta2 == temp.cd2[i]) && temp.cd2[i - 1] == sta.skana2[sta.allskana2[i2]].code) temp.cd.push(sta.allskana2[i2]);
+                        }*/ for (let i2 = 0;i2 < sta.allskana2.length;i2++) {
+                            if ((sta.skana2[sta.allskana2[i2]].sta == temp.cd2[i] || sta.skana2[sta.allskana2[i2]].sta2 == temp.cd2[i]) && temp.cd2[i + 1] == sta.skana2[sta.allskana2[i2]].code) temp.cd.push(sta.allskana2[i2]);
+                        }
+                        continue;
+                    } else {if (i > 0 && !isNaN(Number(temp.cd2[i - 1])) && temp.cd2[i - 1].toString().length == 4 && sta.allskana2.includes(temp.cd2[i - 1].toString()) /*&& !(i + 1 < temp.cd2.length && temp.cd2[i + 1].toString().length == 4 && sta.allskana2.includes(temp.cd2[i + 1].toString()))*/) {
+                        for (let i2 = 0;i2 < sta.allskana2.length;i2++) {
+                            if ((sta.skana2[sta.allskana2[i2]].sta == temp.cd2[i] || sta.skana2[sta.allskana2[i2]].sta2 == temp.cd2[i]) && sta.skana2[sta.allskana2[i2]].code == temp.cd2[i - 1]) {
+                                //console.log(temp.cd,temp.cd2,sta.allskana2[i2]);
+                                if (temp.cd.length > 0 && temp.cd[temp.cd.length - 1].toString().length == 4 && !isNaN(Number(temp.cd[temp.cd.length - 1])) && temp.cd[temp.cd.length - 1] != sta.allskana2[i2]) {
+                                    if (i > 1 && sta.skana2[temp.cd[temp.cd.length - 1]].sta2 != temp.cd2[i] && sta.skana2[temp.cd[temp.cd.length - 1]].sta != temp.cd2[i] && sta.skana2[temp.cd[temp.cd.length - 1]].sta2 != temp.cd2[i - 2] && sta.skana2[temp.cd[temp.cd.length - 1]].sta != temp.cd2[i - 2]) temp.cd[temp.cd.length - 1] = sta.allskana2[i2];
+                                    else temp.cd.push(sta.allskana2[i2]);
+                                } else if (temp.cd[temp.cd.length - 1].toString().length == 5 && temp.cd[temp.cd.length - 1].charAt(4) == "B") {
+                                    if (temp.cd.length > 1 && temp.cd[temp.cd.length - 2] == sta.allskana2[i2]);
+                                    else if (temp.cd.length > 1 && sta.allskana2.indexOf(temp.cd[temp.cd.length - 2]) && sta.skana2[temp.cd[temp.cd.length - 2]].code == sta.skana2[sta.allskana2[i2]].code) {
+                                        temp.cd.splice(temp.cd.length - 1,0,sta.allskana2[i2]);
+                                    } else temp.cd.push(sta.allskana2[i2]);
+                                } else temp.cd[temp.cd.length - 1] = sta.allskana2[i2];
+                                if (temp.cd.length > 1 && temp.cd[temp.cd.length - 1] === temp.cd[temp.cd.length - 2]) temp.cd.pop();
+                                continue toho;
+                            }
+                        }
+                    }
+                     if (i < temp.cd2.length - 1 && !isNaN(Number(temp.cd2[i])) && temp.cd2[i + 1].toString().length == 4 && sta.allskana2.includes(temp.cd2[i + 1].toString())) {
+                        for (let i2 = 0;i2 < sta.allskana2.length;i2++) {
+                            if ((sta.skana2[sta.allskana2[i2]].sta == temp.cd2[i] || sta.skana2[sta.allskana2[i2]].sta2 == temp.cd2[i]) && sta.skana2[sta.allskana2[i2]].code == temp.cd2[i + 1]) {
+                                i++;
+                                temp.cd.push(sta.allskana2[i2]);
+                                continue toho;
+                            }
+                        }
+                    }}
+                    temp.i19 = false;
+                    if (tkp_ok) {
+                    if (i < temp.cd2.length - 1 && sta.alltkanam.indexOf(temp.cd2[i + 1]) != -1) {
+                        for (let i2 = 0;i2 < sta.alltkana.length;i2++) {
+                            if (sta.tkana[sta.alltkana[i2]].kana == temp.cd2[i + 1] && sta.tkana[sta.tkana[sta.alltkana[i2]].pair].none == temp.cd2[i]) {
+                                //console.log(...temp.cd);
+                                if (tkp2.includes(temp.cd2[i + 1])) {
+                                    if (i > 1 && sta.tkana[sta.alltkana[i2]].b != temp.cd2[i - 1] && !sta.shinka.includes(temp.cd2[i - 1])) temp.cd.push(temp.cd2[i + 1]);
+                                    else temp.cd.push(sta.alltkana[i2]);
+                                    temp.i19 = true;
+                                    break;
                                 }
-                            } else {
-                                if (temp.cd.at(-1) == temp.cd2[i - 1]) temp.cd.pop();
-                                else if (temp.cd.length > 1 && temp.cd.at(-1).length == 5 && temp.cd.at(-2) == temp.cd2[i - 1]) temp.cd.splice(temp.cd.length - 2,1);
-                                if (temp.cd2.length > i + 1 && temp.cd2[i + 1] != sta.tkana[sta.alltkana[i2]].b && !sta.shinka.includes(temp.cd2[i + 1])) temp.cd.push(temp.cd2[i - 1]);
-                                else if (temp.cd.length > 0 && temp.cd.at(-1).length == 5) temp.cd.splice(temp.cd.length - 1,0,sta.alltkana[i2])
-                                else temp.cd.push(sta.alltkana[i2]);
+                                if (!(i > 1 && sta.tkana[sta.alltkana[i2]].b == temp.cd2[i - 1])) break;
+                                let tkp = [sta.kana[temp.cd2[i - 1]].sta.findIndex(e => e[0] == temp.cd2[i - 2]),sta.kana[temp.cd2[i - 1]].sta.findIndex(e => e[0] == sta.tkana[sta.alltkana[i2]].none),sta.kana[temp.cd2[i - 1]].sta.findIndex(e => e[0] == temp.cd2[i])];
+                                if ((tkp[0] < tkp[2] && tkp[1] < tkp[2]) || (tkp[0] > tkp[2] && tkp[1] > tkp[2])) {
+                                temp.i19 = true;
+                                temp.cd.push(sta.alltkana[i2]);
+                            　　//console.log(...temp.cd);
+                                break;}
+                            }
+                        }
+                    } if (i > 0 && sta.alltkanam.indexOf(temp.cd2[i - 1]) != -1) {
+                        for (let i2 = 0;i2 < sta.alltkana.length;i2++) {
+                            if (sta.tkana[sta.alltkana[i2]].kana == temp.cd2[i - 1] && sta.tkana[sta.tkana[sta.alltkana[i2]].pair].none == temp.cd2[i]) {
+                                let tkp3 = tkp2.includes(temp.cd2[i - 1]);
+                                if ((!tkp3) && (!(temp.cd2.length > i + 1 && sta.tkana[sta.alltkana[i2]].b == temp.cd2[i + 1]))) {
+                                    if (temp.cd.at(-1) == temp.cd2[i - 1]) temp.cd[temp.cd.length - 1] = temp.cd2[i - 1];
+                                    else if (temp.cd.at(-1).length == 5);
+                                    else temp.cd.push(sta.alltkana[i2]);
+                                    break;
+                                };
+                                let tkp = new Array(3);
+                                //console.log(tkp3,sta.tkana[sta.alltkana[i2]].b == temp.cd2[i + 1]);
+                                if (!(tkp3 && sta.tkana[sta.alltkana[i2]].b != temp.cd2[i + 1])) tkp = [sta.kana[temp.cd2[i + 1]].sta.findIndex(e => e[0] == temp.cd2[i]),sta.kana[temp.cd2[i + 1]].sta.findIndex(e => e[0] == sta.tkana[sta.alltkana[i2]].none),sta.kana[temp.cd2[i + 1]].sta.findIndex(e => e[0] == temp.cd2[i + 2])];
+                                if (!(tkp3 && sta.tkana[sta.alltkana[i2]].b != temp.cd2[i + 1]) && (tkp[0] < tkp[1] && tkp[0] < tkp[2]) || (tkp[0] > tkp[1] && tkp[0] > tkp[2])) {
+                                    //console.log(...temp.cd)
+                                    if (temp.cd2[i - 2] == sta.tkana[sta.alltkana[i2]].none) {
+                                       if (temp.cd.at(-1) == temp.cd2[i - 1]) temp.cd.splice(temp.cd.length - 1,1,sta.tkana[sta.alltkana[i2]].pair,sta.alltkana[i2]);
+                                       else if (temp.cd.at(-1) == sta.tkana[sta.alltkana[i2]].pair) temp.cd.push(sta.alltkana[i2]);
+                                       else temp.cd.push(sta.tkana[sta.alltkana[i2]].pair,sta.alltkana[i2]);
+                                    } else {
+                                        if (temp.cd[temp.cd.length - 1] == temp.cd2[i - 1]) temp.cd[temp.cd.length - 1] = sta.alltkana[i2];
+                                        else temp.cd.push(sta.alltkana[i2]);
+                                    }
+                                    //console.log(...temp.cd);
+                                    break;
+                                } else if (tkp3){
+                                    //console.log(temp.cd2[i - 1],[...temp.cd2],[...temp.cd])
+                                    //console.log(...temp.cd);
+                                    if (temp.cd.at(-1) == sta.tkana[sta.alltkana[i2]].pair || (temp.cd.length > 1 && temp.cd.at(-1).length == 5 && temp.cd.at(-2) == sta.tkana[sta.alltkana[i2]].pair)) {
+                                        if (!(i < 3 || sta.tkana[sta.alltkana[i2]].b == temp.cd2[i - 3])) {
+                                            temp.cd[temp.cd.length - 1] = temp.cd2[i - 1];
+                                        } else {
+                                            let tkp = new Array(3);
+                                            if (temp.cd2.length > 3 && i > 2) tkp = [sta.kana[temp.cd2[i - 3]].sta.findIndex(e => e[0] == temp.cd2[i - 4]),sta.kana[temp.cd2[i - 3]].sta.findIndex(e => e[0] == sta.tkana[sta.tkana[sta.alltkana[i2]].pair].none),sta.kana[temp.cd2[i - 3]].sta.findIndex(e => e[0] == temp.cd2[i - 2])];
+                                            if (temp.cd2.length > 2 && ((tkp[0] < tkp[2] && tkp[1] < tkp[2]) || (tkp[0] > tkp[2] && tkp[1] > tkp[2]))) {
+                                               if (temp.cd.length > 0 && temp.cd.at(-1).toString().at(-1) == "B") temp.cd.splice(temp.cd.length - 1,0,sta.alltkana[i2]);
+                                               else temp.cd.push(sta.alltkana[i2]);
+                                            } else if (temp.cd.length > 1 && temp.cd.at(-1).length == 5 && temp.cd.at(-2) == sta.tkana[sta.alltkana[i2]].pair) temp.cd.splice(temp.cd.length - 2,1,temp.cd2[i - 1]);
+                                            else temp.cd[temp.cd.length - 1] = temp.cd2[i - 1];
+                                            //console.log(...temp.cd);
+                                        }
+                                    } else {
+                                        if (temp.cd.at(-1) == temp.cd2[i - 1]) temp.cd.pop();
+                                        else if (temp.cd.length > 1 && temp.cd.at(-1).length == 5 && temp.cd.at(-2) == temp.cd2[i - 1]) temp.cd.splice(temp.cd.length - 2,1);
+                                        if (temp.cd2.length > i + 1 && temp.cd2[i + 1] != sta.tkana[sta.alltkana[i2]].b && !sta.shinka.includes(temp.cd2[i + 1])) temp.cd.push(temp.cd2[i - 1]);
+                                        else if (temp.cd.length > 0 && temp.cd.at(-1).length == 5) temp.cd.splice(temp.cd.length - 1,0,sta.alltkana[i2])
+                                        else temp.cd.push(sta.alltkana[i2]);
+                                    }
+                                } else {
+                                    //console.log(...temp.cd);
+                                    if (temp.cd.at(-1) == temp.cd2[i - 1]);
+                                    else if (temp.cd.at(-1) == sta.tkana[sta.alltkana[i2]].pair) temp.cd.push(sta.alltkana[i2]);
+                                    else if (tkp2.includes(temp.cd2[i - 1])) temp.cd.push(sta.alltkana[i2]);
+                                    else temp.cd.push(temp.cd2[i - 1]);
+                                    //console.log(...temp.cd);
+                                    break;
+                                } break;
+                            }
+                        }
+                    } } else {
+                    if (i < temp.cd2.length - 1 && sta.alltkanam.indexOf(temp.cd2[i + 1]) != -1) {
+                        for (let i2 = 0;i2 < sta.alltkana.length;i2++) {
+                            if (sta.tkana[sta.alltkana[i2]].kana == temp.cd2[i + 1] && sta.tkana[sta.tkana[sta.alltkana[i2]].pair].none == temp.cd2[i]) {
+                                temp.i19 = true;
+                                temp.cd.push(sta.alltkana[i2]);
+                                break;
+                            }
+                        }
+                    } if (i > 0 && sta.alltkanam.indexOf(temp.cd2[i - 1]) != -1) {
+                        for (let i2 = 0;i2 < sta.alltkana.length;i2++) {
+                            if (sta.tkana[sta.alltkana[i2]].kana == temp.cd2[i - 1] && sta.tkana[sta.tkana[sta.alltkana[i2]].pair].none == temp.cd2[i]) {
+                                if (temp.cd[temp.cd.length - 1] == temp.cd2[i - 1]) temp.cd[temp.cd.length - 1] = sta.alltkana[i2];
+                                else {
+                                    if (i > 1 && temp.cd[temp.cd.length - 2] == sta.tkana[sta.alltkana[i2]].pair && temp.cd[temp.cd.length - 1].length == 5) {
+                                        temp.cd.splice(temp.cd.length - 1,0,sta.alltkana[i2]);
+                                        break;
+                                    } else if (temp.cd[temp.cd.length - 1] == sta.tkana[sta.alltkana[i2]].pair/* && typeof temp.cd[temp.cd.length - 1] != "number" && ((temp.cd[temp.cd.length - 1].length == 5 && temp.cd[temp.cd.length - 1].charAt(4) == "B") == false)*/) {
+                                        //if (typeof temp.cd[temp.cd.length - 1] != "number" && ((temp.cd[temp.cd.length - 1].length == 5 && temp.cd[temp.cd.length - 1].charAt(4) == "B") == false)) temp.i19 = true;
+                                        temp.cd.push(sta.alltkana[i2]);
+                                    }
+                                } break;
+                            }
+                        }
+                    }
+                    } 
+                    if (ha == 1 && /*temp.cd.length > 0 && i > 0 && temp.cd.at(-1) == temp.cd2[i - 1] &&*/ data2[((i - 2) / 2)]?.hkana != void 0 && data2[((i - 2) / 2)]?.hkana != "オオサ1") {
+                        console.log(5111);
+                        //temp.cd.pop();
+                        //temp.cd.push(...data2[((i - 2) / 2)].hkana.split(","));
+                        if (temp.cd.at(-1) == temp.cd2[i - 1]) temp.cd.pop();
+                        if (/^ホクリ|ホクリ$/.test(data2[((i - 2) / 2)]?.hkana) && !(temp.cd.length > 1 && temp.cd.at(-1) == "オサキトB" && temp.cd.at(-2) == "ホクリ")) temp.cd.push("ホクリ");
+                        //continue;
+                    }
+                    if (temp.i19) i++;
+                    continue;
+                } /*if (ha == 1 && i % 2 == 0 && temp.cd.length > 0 && i > 0 && temp.cd.at(-1) == temp.cd2[i - 1] && data2[((i - 2) / 2)]?.hkana != void 0 && data2[((i - 2) / 2)]?.hkana != "オオサ1") {
+                        temp.cd.pop();
+                    } */
+                if (temp.cd.at(-1) != temp.cd2[i]) {
+                    if (!tkp_ok) temp.cd.push(temp.cd2[i]);
+                    else if (ha == 1 && temp.cd2[i] == "オオサ1") {
+                        let ih = (i - (i % 2)) / 2;
+                        if (data2[ih].sta.length == sta.kana["オオサ1"].sta.length) {
+                            if (data2[ih].sta.at(-1)[0] == 610130) temp.cd.push("オオサ1","京橋");
+                            else temp.cd.push("京橋","オオサ1")
+                        } else temp.cd.push("オオサ1");
+                    } else if (temp.cd2[i] == "オオサ2") {
+                        if (ha == 1 && data2[(i - 1) / 2].hkana == "オオサ1") {
+                            if (temp.cd.at(-1) == "カンサ") temp.cd.pop();
+                            if (data2[(i - 1) / 2].sta.at(-1)[0] == 610130) temp.cd.push("オオサ1");
+                            else {
+                                temp.cd.push("オオサ1");
+                                let teni = data2.findIndex(e => e.sta.some(e2 => e2[0] == 620831));
+                                if (data2[teni].sta.at(-1)[0] == 620831) i = teni * 2 + 1;
+                                else i = (teni - 1) * 2 + 1;
                             }
                         } else {
-                            //console.log(...temp.cd);
-                            if (temp.cd.at(-1) == temp.cd2[i - 1]);
-                            else if (temp.cd.at(-1) == sta.tkana[sta.alltkana[i2]].pair) temp.cd.push(sta.alltkana[i2]);
-                            else if (tkp2.includes(temp.cd2[i - 1])) temp.cd.push(sta.alltkana[i2]);
-                            else temp.cd.push(temp.cd2[i - 1]);
-                            //console.log(...temp.cd);
-                            break;
-                        } break;
-                    }
-                }
-            } } else {
-            if (i < temp.cd2.length - 1 && sta.alltkanam.indexOf(temp.cd2[i + 1]) != -1) {
-                for (let i2 = 0;i2 < sta.alltkana.length;i2++) {
-                    if (sta.tkana[sta.alltkana[i2]].kana == temp.cd2[i + 1] && sta.tkana[sta.tkana[sta.alltkana[i2]].pair].none == temp.cd2[i]) {
-                        temp.i19 = true;
-                        temp.cd.push(sta.alltkana[i2]);
-                        break;
-                    }
-                }
-            } if (i > 0 && sta.alltkanam.indexOf(temp.cd2[i - 1]) != -1) {
-                for (let i2 = 0;i2 < sta.alltkana.length;i2++) {
-                    if (sta.tkana[sta.alltkana[i2]].kana == temp.cd2[i - 1] && sta.tkana[sta.tkana[sta.alltkana[i2]].pair].none == temp.cd2[i]) {
-                        if (temp.cd[temp.cd.length - 1] == temp.cd2[i - 1]) temp.cd[temp.cd.length - 1] = sta.alltkana[i2];
-                        else {
-                            if (i > 1 && temp.cd[temp.cd.length - 2] == sta.tkana[sta.alltkana[i2]].pair && temp.cd[temp.cd.length - 1].length == 5) {
-                                temp.cd.splice(temp.cd.length - 1,0,sta.alltkana[i2]);
-                                break;
-                            } else if (temp.cd[temp.cd.length - 1] == sta.tkana[sta.alltkana[i2]].pair/* && typeof temp.cd[temp.cd.length - 1] != "number" && ((temp.cd[temp.cd.length - 1].length == 5 && temp.cd[temp.cd.length - 1].charAt(4) == "B") == false)*/) {
-                                //if (typeof temp.cd[temp.cd.length - 1] != "number" && ((temp.cd[temp.cd.length - 1].length == 5 && temp.cd[temp.cd.length - 1].charAt(4) == "B") == false)) temp.i19 = true;
-                                temp.cd.push(sta.alltkana[i2]);
+                        let ima = [620832,620506,620831];
+                        let ima2 = [ima.includes(temp.cd2[i - 1]),ima.includes(temp.cd2[i + 1])];
+                        //let ima3 = "オオサ2";
+                        if (ima2[0]) {
+                            if (temp.cd.length > 0 && temp.cd.at(-1) == "カンサ");
+                            else temp.cd.push("カンサ");
+                            if (!ima2[1]) {
+                                if (temp.cd2[i - 1] == 620832 && (i - 3 < 0)) temp.cd.pop();
+                                temp.cd.push("オオサ2");
                             }
-                        } break;
+                        } else if (ima2[1]) {
+                            if (temp.cd.length > 0 && temp.cd.at(-1) == "オオサ2") temp.cd.push("カンサ");
+                            else temp.cd.push("オオサ2","カンサ");
+                            if (temp.cd2[i + 1] == 620832) temp.cd.pop();
+                        } else if (temp.cd.length > 0 && temp.cd.at(-1) == "オオサ2");
+                        else temp.cd.push("オオサ2");}
+                    } else if (temp.cd2[i] == "カンサ" && temp.cd.length > 0 && temp.cd.at(-1) == "カンサ") continue;
+                    else if (temp.cd2[i] == "ニツホ" && temp.cd2[i + 1] == 910106) {
+                        if (temp.cd2[i - 1] == 910107) temp.cd.push("カコシ");
+                        else temp.cd.push("ニツホ","カコシ");
+                    } else if (temp.cd2[i] == "ニツホ" && temp.cd2[i - 1] == 910106) {
+                        if (temp.cd.at(-1) != "カコシ") temp.cd.push("カコシ");
+                        if (temp.cd2[i + 1] != 910107) temp.cd.push("ニツホ");
+                    } else if (temp.cd2[i] == "カコシ" && temp.cd.at(-1) == temp.cd2[i]);
+                    else if (ha != 1 && temp.cd2[i] == "ヒサセソ") {
+                       if (/^7014(0[1-9]|10)$/.test(temp.cd2[i - 1]) && /^7014(0[1-9]|10)$/.test(temp.cd2[i + 1])) temp.cd.push("ヨサン");
+                        else if (/^70140[1-9]$/.test(temp.cd2[i - 1])) temp.cd.push("ヨサン","ヒサセソ");
+                        else if (/^70140[1-9]$/.test(temp.cd2[i + 1])) temp.cd.push("ヒサセソ","ヨサン");
+                        else temp.cd.push("ヒサセソ");
+                    } else if (ha == 1 && (temp.c.k70.length == 0 || !temp.c.flag[7]) && /ヤマテ2?|アカハ|トウホ2|ソウフ2/.test(temp.cd2[i]));
+                    else if (ha == 1 && i > 0 && temp.tk70.length > 0 && temp.tk70i < temp.tk70.length) {
+                        let ih = (i - (i % 2)) / 2;
+                        let i70i = data2[ih].sta.findIndex(e => e[0] == temp.tk70[temp.tk70i][0][0]);
+                        if (i70i != -1) {
+                        /*if (i70i == data2[ih].sta.length - 1)*/ 
+                        if (data2[ih]?.hkana == void 0) temp.cd.push(temp.cd2[i]);
+                        if (data2[ih].sta.at(-1)[0] == 440101 && /^トホシ$|^シヨシ$|^ホクシ$/.test(data2[ih].line)) temp.cd.push("トミトウB");
+                        else if (data2[ih].sta.at(-1)[0] == 441003 && /^トホシ$|^シヨシ$|^ホクシ$/.test(data2[ih].line)) temp.cd.push("トキウエB");
+                        let d70b = data.k70[temp.tk70[temp.tk70i][3]];
+                        let d70 = [...d70b[3]].filter(e => typeof e == "string" && !/トウホ2?|トウカ|ヤマテ|ソウフ2|アカハ/.test(e));
+                        if (d70b[1] == temp.tk70[temp.tk70i][0][0]) d70 = [...d70].reverse();
+                        temp.cd.push(...d70);
+                        let i70d2 = data2.findIndex(e => e.sta.some(e => e[0] == temp.tk70[temp.tk70i][1][0]));
+                        console.log(i,ih,i70d2)
+                        i += (i70d2 - ih) * 2;
+                        ih = (i - (i % 2)) / 2;
+                        if (data2[ih].sta[0][0] == 440101 && /^トホシ$|^シヨシ$|^ホクシ$/.test(data2[ih].line)) temp.cd.push("トミトウB");
+                        else if (data2[ih].sta[0][0] == 441003 && /^トホシ$|^シヨシ$|^ホクシ$/.test(data2[ih].line)) temp.cd.push("トキウエB");
+                        if (data2[i70d2].sta.at(-1)[0] == temp.tk70[temp.tk70i][1][0]) {
+                            ;
+                        } else {
+                            temp.cd.push(temp.cd2[i]);
+                        } 
+                        } else temp.cd.push(temp.cd2[i]);
+                    } else if (ha == 1 && temp.cd2[i] == "トウホ" && temp.c.sh69.oku == -1 && temp.c.flag[7]) {
+                        let ih = (i - (i % 2)) / 2;
+                        let ih2 = [data2[ih].sta.findIndex(e => e[0] == 441005),data2[ih].sta.findIndex(e => e[0] == 441010)];
+                        if (temp.tk70.length > 0 || (ih2[0] == -1 && ih2[1] != -1)) temp.cd.push("トウホ");
+                        else if ((ih2[0] == 0 && ih2[1] == data2[ih].sta.length - 1) || (ih2[1] == 0 && ih2[0] == data2[ih].sta.length - 1)) temp.cd.push("ヤマテ2");
+                        else if ((ih2[0] == 0 && ih2[1] != -1) || (ih2[1] == 0 && ih2[0] != -1)) temp.cd.push("ヤマテ2","トウホ");
+                        else if ((ih2[0] == data2[ih].sta.length - 1 && ih2[1] != -1) || (ih2[1] == data2[ih].sta.length - 1 && ih2[0] != -1)) temp.cd.push("トウホ","ヤマテ2");
+                        else if (ih2[0] != -1 && ih2[1] != -1) temp.cd.push("トウホ","ヤマテ2","トウホ");
+                    } else if (ha == 1 && /^ウチウソ$|^セキシソ$|^ヒサセソ/.test(temp.cd2[i])) {
+                        let ih = (i - (i % 2)) / 2;
+                        let si = sosho.findIndex(e => e[0] == data2[ih].line);
+                        let si2 = [sta.kana[temp.cd2[i]].sta.findIndex(e => e[0] == data2[ih].sta[0][0]),sta.kana[temp.cd2[i]].sta.findIndex(e => e[0] == data2[ih].sta.at(-1)[0])];
+                        //console.log(si,si2)
+                        if (sosho[si].length < 4) sosho[si].push([...new Array((sosho[si][1].length + 1) / 2)].map((_,ir) => sta.kana[temp.cd2[i]].sta.findIndex(e => e[0] == sosho[si][1][ir * 2])));
+                        if (data2[ih].sta.at(-1)[4] - data2[ih].sta[0][4] > 0) {
+                             for (let i2 = 1;i2 < sosho[si][3].length;i2++) {
+                                 if (/^ハコタ$|^ネムロ$|^ソウヤ$|^ウノ$/.test(sosho[si][1][(i2 - 1) * 2 + 1])) continue;
+                                 if ((si2[0] <= sosho[si][3][i2 - 1] && sosho[si][3][i2] <= si2[1]) || (si2[0] < sosho[si][3][i2] && sosho[si][3][i2] <= si2[1]) || (si2[0] <= sosho[si][3][i2 - 1] && sosho[si][3][i2 - 1] < si2[1]) || (si2[0] >= sosho[si][3][i2 - 1] && sosho[si][3][i2] >= si2[1])) temp.cd.push(sosho[si][1][(i2 - 1) * 2 + 1]);
+                             } console.log(...temp.cd);
+                        } else {
+                             for (let i2 = sosho[si][3].length - 1;i2 > 0;i2--) {
+                                 if (/^ハコタ$|^ネムロ$|^ソウヤ$|^ウノ$/.test(sosho[si][1][(i2 - 1) * 2 + 1])) continue;
+                                 if ((si2[0] >= sosho[si][3][i2] && sosho[si][3][i2 - 1] >= si2[1]) || (si2[0] > sosho[si][3][i2 - 1] && sosho[si][3][i2 - 1] >= si2[1]) || (si2[0] >= sosho[si][3][i2] && sosho[si][3][i2] > si2[1]) || (si2[0] <= sosho[si][3][i2] && sosho[si][3][i2 - 1] <= si2[1])) temp.cd.push(sosho[si][1][(i2 - 1) * 2 + 1]);
+                                 
+                             };
+                        }
                     }
+                    else temp.cd.push(temp.cd2[i]);
+                    //console.log(...temp.cd);
+                }
+            } if (ha == 1) {
+                for (let i = 1;i < temp.cd.length;i++) {
+                    if (temp.cd[i - 1] == temp.cd[i]) {
+                        temp.cd.splice(i,1);
+                        continue;
+                    } else if (i > 1 && ((temp.cd[i - 2] == "シンカ" && temp.cd[i - 1] == "オサキトB" && temp.cd[i] == "ホクリ") || (temp.cd[i - 2] == "ホクリ" && temp.cd[i - 1] == "オサキトB" && temp.cd[i] == "シンカ"))) temp.cd[i - 1] = "オサマイB";
                 }
             }
-            } if (temp.i19) i++;
-            continue;
-        } if (temp.cd.at(-1) != temp.cd2[i]) {
-            if (!tkp_ok) temp.cd.push(temp.cd2[i]);
-            else if (temp.cd2[i] == "オオサ2") {
-                let ima = [620832,620506,620831];
-                let ima2 = [ima.includes(temp.cd2[i - 1]),ima.includes(temp.cd2[i + 1])];
-                let ima3 = "オオサ2";
-                if (ima2[0]) {
-                    if (temp.cd.length > 0 && temp.cd.at(-1) == "カンサ");
-                    else temp.cd.push("カンサ");
-                    if (!ima2[1]) {
-                        if (temp.cd2[i - 1] == 620832 && (i - 3 < 0)) temp.cd.pop();
-                        temp.cd.push("オオサ2");
+            temp.yosan = 0;
+            temp.osahi = 0; 
+            for (let i = 0;i < temp.cd.length;i++) { //予讃線関連のカナコード変更
+                if (temp.cd[i] == "ヨサン") {
+                    temp.yosan++;
+                    temp.yosan3 = [];
+                    temp.yosan2 = data2.filter((e) => e.line == "ヨサン")?.[temp.yosan - 1];
+                    if (temp.yosan2 == void 0) continue;
+                    if (temp.yosan2.sta[temp.yosan2.sta.length - 1][4] - temp.yosan2.sta[0][4] > 0) {
+                        if (temp.yosan2.sta.findIndex((e) => e[0] == 701455) != -1) temp.yosan3.push("ヨサン");
+                        if (temp.yosan2.sta.findIndex((e) => /701492|701493|701494/.test(e[0])) != -1) temp.yosan3.push("ヨサン2");
+                        if (temp.yosan2.sta.findIndex((e) => /701503|701502/.test(e[0])) != -1) temp.yosan3.push("ウチコ");
+                        if (temp.yosan2.sta.findIndex((e) => e[0] == 701501) != -1 && temp.yosan2.sta.findIndex((e) => e[0] == 701464) != -1) temp.yosan3.push("ヨサン3");
+                        if (temp.yosan2.sta.findIndex((e) => e[0] == 701481) != -1) temp.yosan3.push("ヨサン");
+                        if (temp.yosan3.length == 0) temp.yosan3.push("ヨサン");
+                    } else {
+                        if (temp.yosan2.sta.findIndex((e) => e[0] == 701481) != -1) temp.yosan3.push("ヨサン");
+                        if (temp.yosan2.sta.findIndex((e) => e[0] == 701501) != -1 && temp.yosan2.sta.findIndex((e) => e[0] == 701464) != -1) temp.yosan3.push("ヨサン3");
+                        if (temp.yosan2.sta.findIndex((e) => /701503|701502/.test(e[0])) != -1) temp.yosan3.push("ウチコ");
+                        if (temp.yosan2.sta.findIndex((e) => /701492|701493|701494/.test(e[0])) != -1) temp.yosan3.push("ヨサン2");
+                        if (temp.yosan2.sta.findIndex((e) => e[0] == 701455) != -1) temp.yosan3.push("ヨサン");
+                        if (temp.yosan3.length == 0) temp.yosan3.push("ヨサン");
+                    } //console.log(temp.yosan3);
+                    temp.cd = temp.cd.slice(0,i).concat(temp.yosan3,temp.cd.slice(i + 1,temp.cd.length));
+                    i += temp.yosan3.length - 1;
+                } else if (/ヨサンム|ヨサンイ/.test(temp.cd[i])) {
+                    temp.cd[i] = "ヨサン";
+                } else if (/^オサヒ$/.test(temp.cd[i])) {
+                    //console.log(JSON.stringify(temp.cd));
+                    temp.osahi++;
+                    temp.osahi3 = [];
+                    temp.osahi2 = data2.filter((e) => e.line == "オサヒ")[temp.osahi - 1];
+                    temp.osahi4 = {
+                        fst:sta.kana["オサヒ"].sta.findIndex((e) => e[0] == temp.osahi2.sta[0][0]),
+                        fin:sta.kana["オサヒ"].sta.findIndex((e) => e[0] == temp.osahi2.sta[temp.osahi2.sta.length - 1][0]),
+                        i1:sta.kana["オサヒ"].sta.findIndex((e) => e[0] == 610917),//放出
+                        i2:sta.kana["オサヒ"].sta.findIndex((e) => e[0] == 610918),//鴫野
+                    }; if (temp.osahi2.sta[temp.osahi2.sta.length - 1][4] - temp.osahi2.sta[0][4] > 0) {
+                        if (temp.osahi4.fst < temp.osahi4.i1) temp.osahi3.push("オサヒ");
+                        if (temp.osahi4.fst <= temp.osahi4.i1 && temp.osahi4.fin >= temp.osahi4.i2) temp.osahi3.push("カタマ");
+                        if (temp.osahi4.fst <= temp.osahi4.i2 && temp.osahi4.fin > temp.osahi4.i2) temp.osahi3.push("オサヒ2");
+                    } else {
+                        if (temp.osahi4.fst > temp.osahi4.i2) temp.osahi3.push("オサヒ2");
+                        if (temp.osahi4.fst >= temp.osahi4.i2 && temp.osahi4.fin <= temp.osahi4.i1) temp.osahi3.push("カタマ");
+                        if (temp.osahi4.fst >= temp.osahi4.i1 && temp.osahi4.fin < temp.osahi4.i1) temp.osahi3.push("オサヒ");
+                        else if (temp.osahi4.i1 >= temp.osahi4.fst && temp.osahi4.fin == 0) temp.osahi3.push("オサヒ");
+                        //console.log("22222222222222222");
+                    } temp.cd = temp.cd.slice(0,i).concat(temp.osahi3,temp.cd.slice(i + 1,temp.cd.length));
+                    //console.log(JSON.stringify(temp.cd));
+                    i += temp.osahi3.length - 1;
+                }
+            } for (let i = 0;i < temp.cd.length;i++) {
+                if (temp.cd[i] == "ヨサン9") {
+                    if (i > 0 && temp.cd[i - 1] == "ヨサン") {
+                        temp.cd.splice(i,1);
+                        i--;
+                    } else if (i < temp.cd.length - 1 && temp.cd[i + 1] == "ヨサン") {
+                        temp.cd.splice(i,1);
+                        i--;
+                    } else temp.cd[i] = "ヨサン";
+                } else if (temp.cd[i] == "ヨサン") {
+                    if (i > 0 && temp.cd[i - 1] == "ヨサン") {
+                        temp.cd.splice(i,1);
+                        i--;
                     }
-                } else if (ima2[1]) {
-                    if (temp.cd.length > 0 && temp.cd.at(-1) == "オオサ2") temp.cd.push("カンサ");
-                    else temp.cd.push("オオサ2","カンサ");
-                    if (temp.cd2[i + 1] == 620832) temp.cd.pop();
-                } else if (temp.cd.length > 0 && temp.cd.at(-1) == "オオサ2");
-                else temp.cd.push("オオサ2");
-            } else if (temp.cd2[i] == "カンサ" && temp.cd.length > 0 && temp.cd.at(-1) == "カンサ") continue;
-            else if (temp.cd2[i] == "ニツホ" && temp.cd2[i + 1] == 910106) {
-                if (temp.cd2[i - 1] == 910107) temp.cd.push("カコシ");
-                else temp.cd.push("ニツホ","カコシ");
-            } else if (temp.cd2[i] == "ニツホ" && temp.cd2[i - 1] == 910106) {
-                if (temp.cd.at(-1) != "カコシ") temp.cd.push("カコシ");
-                if (temp.cd2[i + 1] != 910107) temp.cd.push("ニツホ");
-            } else if (temp.cd2[i] == "カコシ" && temp.cd.at(-1) == temp.cd2[i]);
-            else if (temp.cd2[i] == "ヒサセソ") {
-                if (/^7014(0[1-9]|10)$/.test(temp.cd2[i - 1]) && /^7014(0[1-9]|10)$/.test(temp.cd2[i + 1])) temp.cd.push("ヨサン");
-                else if (/^70140[1-9]$/.test(temp.cd2[i - 1])) temp.cd.push("ヨサン","ヒサセソ");
-                else if (/^70140[1-9]$/.test(temp.cd2[i + 1])) temp.cd.push("ヒサセソ","ヨサン");
-                else temp.cd.push("ヒサセソ");
-            } else temp.cd.push(temp.cd2[i]);
-            //console.log(...temp.cd);
-        }
-    }
-    temp.yosan = 0;
-    temp.osahi = 0; 
-    for (let i = 0;i < temp.cd.length;i++) { //予讃線関連のカナコード変更
-        if (temp.cd[i] == "ヨサン") {
-            temp.yosan++;
-            temp.yosan3 = [];
-            temp.yosan2 = data2.filter((e) => e.line == "ヨサン")?.[temp.yosan - 1];
-            if (temp.yosan2 == void 0) continue;
-            if (temp.yosan2.sta[temp.yosan2.sta.length - 1][4] - temp.yosan2.sta[0][4] > 0) {
-                if (temp.yosan2.sta.findIndex((e) => e[0] == 701455) != -1) temp.yosan3.push("ヨサン");
-                if (temp.yosan2.sta.findIndex((e) => /701492|701493|701494/.test(e[0])) != -1) temp.yosan3.push("ヨサン2");
-                if (temp.yosan2.sta.findIndex((e) => /701503|701502/.test(e[0])) != -1) temp.yosan3.push("ウチコ");
-                if (temp.yosan2.sta.findIndex((e) => e[0] == 701501) != -1 && temp.yosan2.sta.findIndex((e) => e[0] == 701464) != -1) temp.yosan3.push("ヨサン3");
-                if (temp.yosan2.sta.findIndex((e) => e[0] == 701481) != -1) temp.yosan3.push("ヨサン");
-                if (temp.yosan3.length == 0) temp.yosan3.push("ヨサン");
-            } else {
-                if (temp.yosan2.sta.findIndex((e) => e[0] == 701481) != -1) temp.yosan3.push("ヨサン");
-                if (temp.yosan2.sta.findIndex((e) => e[0] == 701501) != -1 && temp.yosan2.sta.findIndex((e) => e[0] == 701464) != -1) temp.yosan3.push("ヨサン3");
-                if (temp.yosan2.sta.findIndex((e) => /701503|701502/.test(e[0])) != -1) temp.yosan3.push("ウチコ");
-                if (temp.yosan2.sta.findIndex((e) => /701492|701493|701494/.test(e[0])) != -1) temp.yosan3.push("ヨサン2");
-                if (temp.yosan2.sta.findIndex((e) => e[0] == 701455) != -1) temp.yosan3.push("ヨサン");
-                if (temp.yosan3.length == 0) temp.yosan3.push("ヨサン");
-            } //console.log(temp.yosan3);
-            temp.cd = temp.cd.slice(0,i).concat(temp.yosan3,temp.cd.slice(i + 1,temp.cd.length));
-            i += temp.yosan3.length - 1;
-        } else if (/ヨサンム|ヨサンイ/.test(temp.cd[i])) {
-            temp.cd[i] = "ヨサン";
-        } else if (/^オサヒ$/.test(temp.cd[i])) {
-            //console.log(JSON.stringify(temp.cd));
-            temp.osahi++;
-            temp.osahi3 = [];
-            temp.osahi2 = data2.filter((e) => e.line == "オサヒ")[temp.osahi - 1];
-            temp.osahi4 = {
-                fst:sta.kana["オサヒ"].sta.findIndex((e) => e[0] == temp.osahi2.sta[0][0]),
-                fin:sta.kana["オサヒ"].sta.findIndex((e) => e[0] == temp.osahi2.sta[temp.osahi2.sta.length - 1][0]),
-                i1:sta.kana["オサヒ"].sta.findIndex((e) => e[0] == 610917),//放出
-                i2:sta.kana["オサヒ"].sta.findIndex((e) => e[0] == 610918),//鴫野
-            }; if (temp.osahi2.sta[temp.osahi2.sta.length - 1][4] - temp.osahi2.sta[0][4] > 0) {
-                if (temp.osahi4.fst < temp.osahi4.i1) temp.osahi3.push("オサヒ");
-                if (temp.osahi4.fst <= temp.osahi4.i1 && temp.osahi4.fin >= temp.osahi4.i2) temp.osahi3.push("カタマ");
-                if (temp.osahi4.fst <= temp.osahi4.i2 && temp.osahi4.fin > temp.osahi4.i2) temp.osahi3.push("オサヒ2");
-            } else {
-                if (temp.osahi4.fst > temp.osahi4.i2) temp.osahi3.push("オサヒ2");
-                if (temp.osahi4.fst >= temp.osahi4.i2 && temp.osahi4.fin <= temp.osahi4.i1) temp.osahi3.push("カタマ");
-                if (temp.osahi4.fst >= temp.osahi4.i1 && temp.osahi4.fin < temp.osahi4.i1) temp.osahi3.push("オサヒ");
-                else if (temp.osahi4.i1 >= temp.osahi4.fst && temp.osahi4.fin == 0) temp.osahi3.push("オサヒ");
-                //console.log("22222222222222222");
-            } temp.cd = temp.cd.slice(0,i).concat(temp.osahi3,temp.cd.slice(i + 1,temp.cd.length));
-            //console.log(JSON.stringify(temp.cd));
-            i += temp.osahi3.length - 1;
-        }
-    } for (let i = 0;i < temp.cd.length;i++) {
-        if (temp.cd[i] == "ヨサン9") {
-            if (i > 0 && temp.cd[i - 1] == "ヨサン") {
-                temp.cd.splice(i,1);
-                i--;
-            } else if (i < temp.cd.length - 1 && temp.cd[i + 1] == "ヨサン") {
-                temp.cd.splice(i,1);
-                i--;
-            } else temp.cd[i] = "ヨサン";
-        } else if (temp.cd[i] == "ヨサン") {
-            if (i > 0 && temp.cd[i - 1] == "ヨサン") {
-                temp.cd.splice(i,1);
-                i--;
+                } else if (temp.cd[i] == "カタマ") {
+                    if (i > 0 && temp.cd[i - 1] == "カタマ") {
+                        temp.cd.splice(i,1);
+                        i--;
+                    }
+                }
+            } if (ha == 1) {
+                if (temp.sf[1][2] < 12) {
+                    if (/^441(106|010)/.test(temp.c.city[(temp.sf[1][2] == 3) ? 3 : 1][2]) && !/トホシ|シヨシ|ホクシ/.test(data2[temp.sct2].line)) {
+                        //let cdi2 = JSON.stringify(JSON.parse(data2)).slice(0,temp.sct1);
+                        if (JSON.parse(JSON.stringify(data2)).slice(temp.sct2,data2.length).some(e => /トホシ|シヨシ|ホクシ/.test(e.line))) {
+                        /*if (/トホシ|シヨシ|ホクシ/.test(temp.cd2[cdi[0] - 1]))*/ temp.cd.push("トキウエB","トホシ","トミトウB")}
+                    } else if (temp.cd.length > 0 && /^(トミトウ|トキウエ)B$/.test(temp.cd.at(-1))) temp.cd.pop();
+                } if (temp.sf[0][2] < 12) {
+                    if (temp.cd.length > 0 && ((temp.sf[0][2] == 2 && temp.c.city[0][2] == 441003) || (temp.sf[0][2] == 3 && temp.c.city[2][2] == 441003)) && /^(トミトウ|トキウエ)B$/.test(temp.cd[0])) temp.cd.shift();
+                }
             }
-        } else if (temp.cd[i] == "カタマ") {
-            if (i > 0 && temp.cd[i - 1] == "カタマ") {
-                temp.cd.splice(i,1);
-                i--;
-            }
-        }
-    } if (temp.cd.length > 1 && sta.allskana2.includes(temp.cd[1]) && sta.allskana2.includes(temp.cd[0]) && sta.skana2[temp.cd[0]].code == sta.skana2[temp.cd[1]].code) {
-        temp.cd.shift();
-    } if (temp.cd.length > 2 && sta.allskana2.includes(temp.cd[temp.cd.length - 1]) && sta.allskana2.includes(temp.cd[temp.cd.length - 2]) && sta.skana2[temp.cd[temp.cd.length - 1]].code == sta.skana2[temp.cd[temp.cd.length - 2]].code) {
-        temp.cd.pop();
-    } return temp.cd;
-};f.reverse = () => { //発着反転を実施した場合
+            if (temp.cd.length > 1 && sta.allskana2.includes(temp.cd[1]) && sta.allskana2.includes(temp.cd[0]) && sta.skana2[temp.cd[0]].code == sta.skana2[temp.cd[1]].code) {
+                temp.cd.shift();
+            } if (temp.cd.length > 2 && sta.allskana2.includes(temp.cd[temp.cd.length - 1]) && sta.allskana2.includes(temp.cd[temp.cd.length - 2]) && sta.skana2[temp.cd[temp.cd.length - 1]].code == sta.skana2[temp.cd[temp.cd.length - 2]].code) {
+                temp.cd.pop();
+            } return temp.cd;
+        };
+f.reverse = () => { //発着反転を実施した場合
     if (typeof hosei !== "undefined" && hosei.tf) hosei.f.save();
     if (data2.length < 1) {
         info.reset();
@@ -5171,15 +5334,22 @@ url.f.cre = () => {
 };yano.change = () => {
     yano.m = (document.getElementById("yano").checked) ? true : false;
 };
-exp.keiyu = (v) => { //簡易自動印字生成
+exp.keiyu = (v,ha) => { //簡易自動印字生成
     if (v == undefined && data2.length == 0) return [];//未入力の時を弾く
     if (v == undefined) temp.i52 = analy.cre();
     else temp.i52 = v;
+    ha = ha ?? 0;
     temp.i51 = [];
     for (let i = 0;i < temp.i52.length;i++) {
-        //console.log(JSON.parse(JSON.stringify(temp.i52)),JSON.parse(JSON.stringify(temp.i51)));
+        //cosole.log(JSON.parse(JSON.stringify(temp.i52)),JSON.parse(JSON.stringify(temp.i51)));
         temp.i52[i] = temp.i52[i].toString();
-        //console.log(temp.i52[i]);
+        if (temp.i52[i] == "京橋") {
+            temp.i51.push(temp.i52[i]);
+            continue;
+        } else if (ha == 1 && sta.exlist?.[temp.i52[i]] != void 0) {
+            temp.i51.push(sta.exlist?.[temp.i52[i]]);
+            continue;
+        }
         if (temp.i52[i].typec() == 1) {
             //if (sta.tkana[temp.i52[i]].name.split('線')[1] == sta.tkana[temp.i52[i]].sta[0][1])
             try {
@@ -5289,7 +5459,7 @@ exp.keiyu = (v) => { //簡易自動印字生成
     ["-宮崎空港-","-宮崎空港線-"],
     /*//新幹線分岐駅通過の特例temp.c.tへ要参照*/
 ]; exp.sk2 = [
-    ["-新幹線-$1","-新幹線-上野-東北-(常磐|三河島|三河)-",0],
+    ["-新幹線-$1-","-新幹線-上野-東北-(常磐|三河島|三河)-",0],
     ["-$1-新幹線-","-(常磐|三河島|三河)-東北-上野-新幹線-",0],
     ["-新幹線-信越-","-新幹線-長岡-信越-",1],
     ["-信越-新幹線-","-信越-長岡-新幹線-",1],
@@ -5312,7 +5482,7 @@ exp.keiyu = (v) => { //簡易自動印字生成
     ["-新幹線-三角線-","-新幹線-熊本-鹿児島線-三角線-",10],
     ["-三角線-新幹線-","-三角線-鹿児島線-熊本-新幹線-",10]
 ]; exp.sk3 = [
-    ["-新幹線-日豊","-新幹線-小倉-(鹿児島線-)?日豊-",0],
+    ["-新幹線-日豊-","-新幹線-小倉-(鹿児島線-)?日豊-",0],
     ["-日豊-新幹線-","-日豊-(鹿児島線-)?小倉-新幹線-",0],
     ["-新幹線-矢野-","-新幹線-広島-山陽-(呉線|矢野)-",1],
     ["-矢野-新幹線-","-(呉線|矢野)-山陽-広島-新幹線-",1],
@@ -5409,7 +5579,14 @@ edit.f.kana.cre = () => {
     else etem.i1.push(data2.at(-1).sta.at(-1)[0]);
     return etem.i1;
 };
-let j = {f:{},t:{},l:[]};
+let j = {f:{},t:{},l:[],c:{}};
+j.c.t = [
+    [910106,910127],
+    [800613,800666],
+    [610116,610147],
+    [910127,910106],
+    [440101,441003]
+]
 j.f.cre = () => {
     if (data2.length == 0) {
         console.log("経路を入力してください。");
@@ -5427,13 +5604,13 @@ j.f.cre = () => {
         if (data2[i].line == "オオサ2") {
             if (data2[i]?.hkana != void 0){
                 if (i > 0 && data2[i - 1].line == "カンサ") {
-                    if (/^620506$|^620831$/.test(data2[i].sta[0][0]) && /^620506$|^620831$/.test(j.l.at(-1)[0])) {
+                    if (/^620506$|^620832$/.test(data2[i].sta[0][0]) && /^620506$|^620832$/.test(j.l.at(-1)[0])) {
                         j.l.pop();
-                        if (/^610130$|^61050[1-7]$/.test(data2[i].sta.at(-1)[0])) j.l.push([620831]);
+                        //if (/^610130$|^61050[1-7]$/.test(data2[i].sta.at(-1)[0])) j.l.push([620831]);
                     }
                 } if (i + 1 < data2.length && data2[i + 1].line == "カンサ") {
-                    if (/^620506$|^620831$/.test(data2[i].sta.at(-1)[0])) {
-                        if (/^610130$|^61050[1-7]$/.test(data2[i].sta[0][0])) j.l.push([620831]);
+                    if (/^620506$|^620832$/.test(data2[i].sta.at(-1)[0])) {
+                        //if (/^610130$|^61050[1-7]$/.test(data2[i].sta[0][0])) j.l.push([620831]);
                         continue;
                     }
                 } 
@@ -5442,7 +5619,7 @@ j.f.cre = () => {
                     if (/^620832$|^620506$|^620831$/.test(data2[i].sta.at(-1)[0])) {
                         j.t.osai = data3.findIndex(e => e[0] == 620831);
                         if (j.t.osai > 2 && data3[j.t.osai - 2][0] == 620832) {
-                            if (data3[j.t.osai][0] == 610506 || j.t.osai == data3.length - 1) { //610506は寺田町
+                            if (j.t.osai == data3.length - 1 || data3[j.t.osai + 1][0] == 610506) { //610506は寺田町
                                j.l.push([610501]); //(環)福島 
                             } else j.l.push([620832]); //今宮
                             j.t.osai2 = data2.findIndex(e => e.sta.some(e => e[0] == 620831));
@@ -5456,13 +5633,14 @@ j.f.cre = () => {
                         j.t.osai = data3.findIndex(e => e[0] == 620831);
                         if (j.t.osai + 2 < data3.length && data3[j.t.osai + 2][0] == 620832) {
                             j.t.osai2 = data2.findIndex(e => e.sta.some(e => e[0] == 620831));
-                            if (j.l.at(-1)[0] == 620506) j.l.pop();
-                            if (j.l.at(-1)[0] == 620831 && data2[j.t.osai2].line == "カンサ") j.l.pop();
-                            if (j.l.at(-1)[0] != 620832) j.l.push([620832]);
-                            if (data3[j.t.osai][0] == 610506 || j.t.osai == data3.length - 1) { //610506は寺田町
+                            if (j.l.length > 0 && j.l.at(-1)[0] == 620506) j.l.pop();
+                            if (j.l.length > 0 && j.l.at(-1)[0] == 620831 && data2[j.t.osai2].line == "カンサ") j.l.pop();
+                            if (j.l.length > 0 && j.l.at(-1)[0] != 620832) j.l.push([620832]);
+                            if (j.t.osai == data3.length - 1 || data3[j.t.osai - 1][0] == 610506) { //610506は寺田町
+                               if (j.l.length > 0 && j.l.at(-1)[0] == 620832) j.l.pop();
                                j.l.push([610501]); //(環)福島 
                             } else j.l.push([620832]); //今宮
-                            j.l.push([610130]);
+                            if (i < data2.length - 1) j.l.push([610130]);
                             continue;
                         }
                     }
@@ -5492,6 +5670,15 @@ j.f.cre = () => {
                 j.l.push([sta.tj[data2[i].line]]);
             }
         } else if (sta.shinka.includes(data2[i].line)) {
+            for (let i3 = 0;i3 < temp.c.t2.length;i3++) {
+                if (temp.c.t2[i3]) {
+                    if (j.c.t[i3][0] == data2[i].sta[0][0] && j.c.t[i3][1] == data2[i].sta[1][0]) {
+                        if (j.l.length > 0 && j.l.at(-1)[0] == j.c.t[i3][0]) j.l[j.l.length - 1] = [j.c.t[i3][1]]
+                        else j.l.push([j.c.t[i3][1]]);
+                        break;
+                    }
+                }
+            }
             if (data2[i].line == "シンカ") {
                 j.t.shk = [/^4401(01|06|45|26|31)$/.test(data2[i].sta[0][0]),/^4401(01|06|45|26|31)$/.test(data2[i].sta.at(-1)[0])];
                 if (i == 0 && j.t.shk[0] && !(data2[i].sta[0][0] == 440131 && !j.t.shk[1])) j.l.push(data2[i].sta[0]);
@@ -5504,12 +5691,12 @@ j.f.cre = () => {
             for (let i3 = 1;i3 < temp.c.t.length;i3++) {
                 if (temp.c.tt[i3]) {
                     if (temp.c.t[i3][9][0] == data2[i].sta[0][0] && temp.c.t[i3][9][1] == data2[i].sta[1][0]) {
-                        if (j.l.length > 0 && j.l.at(-1)[0] == temp.c.t[i3][9][0]) j.l[j.l.length - 1] = [temp.c.t[i3][9][1]]
+                        if (j.l.length > 0 && j.l.at(-1)[0] == temp.c.t[i3][9][0]) j.l[j.l.length - 1] = [temp.c.t[i3][9][1]];
                         else j.l.push([temp.c.t[i3][9][1]]);
                         break;
                     }
                 }
-            }
+            } 
             j.t.i5 = sta.bk.find(e => e[3].includes(data2[i].sta[0][0]));
             if (!Array.isArray(j.t.i5));
             else if (j.t.i5[3].length == 1 || (j.t.i5[3].length > 0 && ((j.t.i5[3][0] == data2[i].sta[0][0] && data2[i].sta[1][0] == j.t.i5[0]) || (j.t.i5[3][1] == data2[i].sta[0][0] && data2[i].sta[1][0] == j.t.i5[1])))) j.l.push(data2[i].sta[1]);
@@ -5545,7 +5732,15 @@ j.f.cre = () => {
                         continue jfor;
                     }
                 }
-            } if (data2[i].line == "シンカ") {
+            } for (let i3 = 0;i3 < temp.c.t2.length;i3++) {
+                if (temp.c.t2[i3]) {
+                    if (j.c.t[i3][0] == data2[i].sta.at(-1)[0] && j.c.t[i3][1] == data2[i].sta.at(-2)[0]) {
+                        j.l.push([j.c.t[i3][1]]);
+                        continue jfor;
+                    }
+                }
+            }
+            if (data2[i].line == "シンカ") {
                 if (!j.t.shk[0] && j.t.shk[1] && data2[i].sta.at(-1)[0] != 440131) {
                     j.l.push([440131]);
                     j.shsc.push([440131,data2[i].sta.at(-1)[0]]);
@@ -5573,7 +5768,7 @@ j.f.cre = () => {
             if ((data2[i].sta[0][0] == 231017 && /^220895$|^211066$/.test(data2[i].sta.at(-1)[0])) || (data2[i].sta.at(-1)[0] == 231017 && /^220895$|^211066$/.test(data2[i].sta[0][0]))) j.l.push([220810]);
         } else if (data2[i].line == "シヨハ") {
             if (temp.c.tt[0] && i > 1 && /^トホシ$|^シヨシ$|^ホクシ$/.test(data2[i - 2].line) && data2[i - 1].line == "トウホ" && data2[i - 1].sta.at(-1)[0] == 441003) {
-                j.l[j.l.length - 2] == [441010];
+                j.l[j.l.length - 2] = [441010];
             } if (data2[i].sta.length == sta.kana[data2[i].line].sta.length) j.l.push([421116]);
             if (temp.c.tt[0] && i > 1 && /^トホシ$|^シヨシ$|^ホクシ$/.test(data2[i - 2].line) && data2[i - 1].line == "トウホ" && data2[i - 1].sta.at(-1)[0] == 441003) {
                 j.l.push([441010]);
@@ -5679,9 +5874,17 @@ j.f.cre = () => {
             if (j.t.re) j.t.i7 = j.t.i7.reverse();
             if (j.t.i7.length > 0) j.l.push(...[...new Array(j.t.i7.length)].map((_,ir) => [j.t.i7[ir]]));
             
-            if (j.t.re && ((data2[j.t.k70i2].line == j.t.i6[3][0] && data2[j.t.k70i2].sta.at(-1)[0] != temp.c.k70[j.t.k70i][1][0]) || (j.t.re == false && data2[j.t.k70i2].line == j.t.i6[3].at(-1) && data2[j.t.k70i2].sta.at(-1)[0] != temp.c.k70[j.t.k70i][1][0])));
+            if ((j.t.re && data2[j.t.k70i2].line == j.t.i6[3][0] && data2[j.t.k70i2].sta.at(-1)[0] != temp.c.k70[j.t.k70i][1][0]) || (j.t.re == false && data2[j.t.k70i2].line == j.t.i6[3].at(-1) && data2[j.t.k70i2].sta.at(-1)[0] != temp.c.k70[j.t.k70i][1][0])) console.log(444);
             else j.l.push([temp.c.k70[j.t.k70i][1][0]]);
+            console.log(j.t.k70i2,j.l.at(-1))
+            if (data2?.[j.t.k70i2]?.hkana != void 0) {
+                if (j.t.k70i2 > 0 && data2[j.t.k70i2].hkana == (j.t.re ? j.t.i6[3][0] : j.t.i6[3].at(-1))) j.l.pop();
+                if (j.t.k70i2 + 1 < data2.length && data2[j.t.k70i2].hkana == data2[j.t.k70i2 + 1].line);
+                else j.l.push(data2[j.t.k70i2].sta.at(-1));
+                j.t.k70i2++;
+            }
             j.t.k70i++;
+            i = j.t.k70i2 - 1;
             continue;
             //if (j.l.at(-1)[])
         }
@@ -5693,6 +5896,8 @@ j.f.cre = () => {
     j.t.fc = [(temp.sf[0][2] > 11) ? [] : j.t.d32.slice(0,j.t.d32.findIndex(e => e == ((temp.sf[0][2] == 3) ? temp.c.city[2][2] : temp.c.city[0][2])) + 1),(temp.sf[1][2] > 11) ? [] : j.t.d32.slice(j.t.d32.findIndex(e => e == ((temp.sf[1][2] == 3) ? temp.c.city[3][2] : temp.c.city[1][2])),j.t.d32.length)];
     j.t.fc2 = [...j.t.fc[0],...j.t.fc[1]];
     j.l2 = [];
+    if (j.l.length > 0 && j.l[0][0] == data2[0].sta[0][0]) j.l.shift();
+    if (j.l.length > 0 && j.l.at(-1)[0] == data2.at(-1).sta.at(-1)[0]) j.l.pop();
     for (let i = 0;i < j.l.length;i++) {
         if (j.t.fc2.includes(j.l[i][0])) continue;
         else if (j.l2.length > 0 && j.l2.at(-1)[0] == j.l[i][0]) continue;
@@ -5752,10 +5957,9 @@ j.f.cre2 = () => {
     try {
     j.f.cre();
     j.t.tx = [...new Array(j.l3.length)].map((_,ir) => (ir + 1).toString() + "." + [...new Array(j.l3[ir].length)].map((_2,ir2) => (j.l3[ir][ir2][0] == 5491121) ? "BRT駅" : j.l3[ir][ir2][1]).join("＋"));
-    return j.t.tx;
+    return "接続駅符号数：" + j.l3.length + "<br>" + j.t.tx.join("<br>");
     } catch (e) {
-        console.error(e);
-        return null;
+        return "生成に失敗しました。";
     }
 }
 
@@ -5885,8 +6089,7 @@ sta.sc = [
     [912010,912304,912024,912026],//江北、武雄温泉、諫早、喜々津
     [912010,912304,912024],//江北、武雄温泉、諫早
     [912010,912304],//江北、武雄温泉
-    
-         ]
+    ];
 //edit.jsここまで
 let sc = {};
 let re = [];
