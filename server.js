@@ -5956,10 +5956,10 @@ j.f.cre = () => {
 j.f.cre2 = () => {
     try {
     j.f.cre();
-    j.t.tx = [...new Array(j.l3.length)].map((_,ir) => (ir + 1).toString() + "." + [...new Array(j.l3[ir].length)].map((_2,ir2) => (j.l3[ir][ir2][0] == 5491121) ? "BRT駅" : j.l3[ir][ir2][1]).join("＋"));
-    return "接続駅符号数：" + j.l3.length + "<br>" + j.t.tx.join("<br>");
+    j.t.tx = [...new Array(j.l3.length)].map((_,ir) => (ir + 1).toString() + "." + [...new Array(j.l3[ir].length)].map((_2,ir2) => (j.l3[ir][ir2][0] == 5491121) ? "BRT駅" : j.l3[ir][ir2][1]));
+    return j.t.tx;
     } catch (e) {
-        return "生成に失敗しました。";
+        return null;
     }
 }
 
