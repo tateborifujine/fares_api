@@ -9872,7 +9872,7 @@ function d_reverse(v) {
 } export function cr (number) {
     const shift = Math.pow(10, 1);
     return Math.round(number * shift) / shift;
-} let sosho = [//総称線関連
+} export let sosho = [//総称線関連
     [
         "セキシソ",
         [131414,"セキシ",110411,"ネムロ",110438,"センモ",122535,"セキホr",121801,"ソウヤr",120108],
