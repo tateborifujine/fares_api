@@ -23,7 +23,7 @@ const perHour = rateLimit({
 });
 
 
-import { sta,cr,data } from './data.js';
+import { sta,cr,data,sosho } from './data.js';
 import {tfare,tfaren} from "./tfare.js";
 app.use(cors({
   origin: "*",
