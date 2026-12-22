@@ -2048,7 +2048,34 @@ function calc (m) {
                 if (temp.i9 < 12) temp.i3 = data.s["5566"].find(e => e[0] <= temp.i9 && temp.i9 <= e[1])[2];
                 else temp.i3 = Math.ceil(customround(((Math.ceil(customround(Math.ceil(customround(20.05 * temp.i9) / 10) * 10)) * 1.1) / 10))) * 10;
                 temp.c.skiro.push([temp.i91,temp.i3,data2[i].line]);
-            } else if (data2[i].line == "6540") { //近鉄天王寺接続、柏原接続
+            } else if (data2[i].line == "4637") {
+                        temp.c.odq = {
+                            ta:[/^641120[1-6]$/.test(data2[i].sta[0][0]),/^641120[1-6]$/.test(data2[i].sta.at(-1)[0])],
+                            en:[/^64115(6[1-9]|7[0-9])$/.test(data2[i].sta[0][0]),/^64115(6[1-9]|7[0-9])$/.test(data2[i].sta.at(-1)[0])],
+                        };
+                        if ((temp.c.odq.ta[0] && temp.c.odq.ta[1]) || (temp.c.odq.en[0] && temp.c.odq.en[1])) temp.i91 = Math.abs(data2[i].sta[data2[i].sta.length - 1][4] - data2[i].sta[0][4]);
+                        else if ((temp.c.odq.ta[0] && temp.c.odq.en[1]) || (temp.c.odq.ta[1] && temp.c.odq.en[0])) temp.i91 = Math.abs(data2[i].sta[data2[i].sta.length - 1][4] + data2[i].sta[0][4] + 11);
+                        else if (temp.c.odq.ta[0] || temp.c.odq.en[0]) temp.i91 = Math.abs(data2[i].sta.at(-1)[4] - ((temp.c.odq.ta[0]) ? 21.5 : 32.5)) + data2[i].sta[0][4];
+                        else if (temp.c.odq.ta[1] || temp.c.odq.en[1]) temp.i91 = Math.abs(data2[i].sta[0][4] - ((temp.c.odq.ta[1]) ? 21.5 : 32.5)) + data2[i].sta.at(-1)[4];
+                        else temp.i91 = Math.abs(data2[i].sta[data2[i].sta.length - 1][4] - data2[i].sta[0][4]);
+                        temp.i9 = Math.ceil(customround(temp.i91));
+                        temp.c.skiro.push([temp.i91,data.s["4637"].find(e => e[0] <= temp.i9 && temp.i9 <= e[1])[2],data2[i].line]);
+
+                        if (i == 0) {
+                                if ((/^6411101$|^6411119$/.test(data2[i].sta.at(-1)[0]) && customround(Math.abs(data2[i].sta[0][4] - data2[i].sta[data2[i].sta.length - 1][4])) > 4) || (/^6411138$/.test(data2[i].sta.at(-1)[0]) && temp.c.odq.ta[0])) {
+                                    info.add(0,"社線方連絡運輸範囲外");
+                                    temp.dup = true;
+                                }
+                        } else if (i == data2.length - 1) {
+                                if (/^6411101$|^6411119$/.test(data2[i].sta[0][0]) && customround(Math.abs(data2[i].sta[0][4] - data2[i].sta[data2[i].sta.length - 1][4])) > 4 || (/^6411138$/.test(data2[i].sta[0][0]) && temp.c.odq.ta[1])) {
+                                    info.add(0,"社線方連絡運輸範囲外");
+                                    temp.dup = true;
+                                }
+                        } else {
+                            temp.dup = true;
+                            info.add(0,"小田急線に通過連絡運輸の設定はありません。");
+                        }
+                    } else if (data2[i].line == "6540") { //近鉄天王寺接続、柏原接続
                         temp.c.kin = {
                             k:[/^76133(18|19)$/.test(data2[i].sta[0][0]),/^76133(18|19)$/.test(data2[i].sta.at(-1)[0])],
                             te:[/^76131(0[1-9]|1[0-5])$/.test(data2[i].sta[0][0]),/^76131(0[1-9]|1[0-5])$/.test(data2[i].sta.at(-1)[0])],
@@ -2161,7 +2188,7 @@ function calc (m) {
                     //ハピラインふくい　敦賀・越前花堂/福井間の通過連絡運輸禁止
                     info.add(0,`${sta.skana[data2[i].line].name} ${data2[i].sta[0][1]}-${data2[i].sta.at(-1)[1]}間に通過連絡運輸は設定されていません。`);
                     temp.dup = true;
-                } else if (/^6067$|^2590$|^4637$/.test(data2[i].line.toString()) && i > 0 && i < data2.length - 1) { //若江線＆山形鉄道フラワー長井線通過連絡運輸禁止
+                } else if (/^6067$|^2590$/.test(data2[i].line.toString()) && i > 0 && i < data2.length - 1) { //若江線＆山形鉄道フラワー長井線通過連絡運輸禁止
                     info.add(0,`${sta.skana[data2[i].line].name}に通過連絡運輸は設定されていないため発売不可`);
                     temp.dup = true;
                 } else if (data2[i].line == "5572") { 
@@ -2333,19 +2360,7 @@ function calc (m) {
                             temp.dup = true;
                         }
                         }
-                } else if (data2[i].line == "4637" && data2.length > 1) {
-                    if (i == 0) {
-                        if (/^6411101$|^6411119$/.test(data2[i].sta.at(-1)[0]) && customround(Math.abs(data2[i].sta[0][4] - data2[i].sta[data2[i].sta.length - 1][4])) > 4) {
-info.add(0,"社線方連絡運輸範囲外");
-                temp.dup = true;
-                            }
-                    } else if (i == data2.length - 1) {
-                        if (/^6411101$|^6411119$/.test(data2[i].sta[0][0]) && customround(Math.abs(data2[i].sta[0][4] - data2[i].sta[data2[i].sta.length - 1][4])) > 4) {
-info.add(0,"社線方連絡運輸範囲外");
-temp.dup = true;
-                            }
-                    }
-                }
+                } 
                 if ("fare" in data2[i] && data2[i].fare != void 0) {
                     temp.i9 = customround(Math.abs(data2[i].sta[0][4] - data2[i].sta[data2[i].sta.length - 1][4]));
                     if (data2[i].line != "4777") temp.i9 = Math.ceil(temp.i9);
@@ -5709,20 +5724,26 @@ j.f.cre = () => {
                 if (i2 < 2) continue;
                 j.t.isj = sta.shjk.find(e => ((e[0] == data2[i].sta[i2 - 2][0] && e[1] == data2[i].sta[i2][0]) || (e[1] == data2[i].sta[i2 - 2][0] && e[0] == data2[i].sta[i2][0])));
                 if (Array.isArray(j.t.isj)) j.l.push([j.t.isj[2]]);
-                j.t.i1 = ""; 
-                if (i2 - 2 == 0) j.t.i1 = sta.bk.find(e => ((e[0] == data2[i].sta[i2 - 2][0] && e[1] == data2[i].sta[i2][0]) || (e[1] == data2[i].sta[i2 - 2][0] && e[0] == data2[i].sta[i2][0])));
-                else if (i2 - 3 == 0) j.t.i1 = sta.bk.find(e => ((e[0] == data2[i].sta[i2 - 3][0] && e[1] == data2[i].sta[i2][0]) || (e[1] == data2[i].sta[i2 - 3][0] && e[0] == data2[i].sta[i2][0])));
-                else if (i2 == data2[i].sta.length - 1) j.t.i1 = sta.bk.find(e => ((e[0] == data2[i].sta[i2 - 2][0] && e[1] == data2[i].sta[i2][0]) || (e[1] == data2[i].sta[i2 - 2][0] && e[0] == data2[i].sta[i2][0]) || (i2 > 2 && e[0] == data2[i].sta[i2 - 3][0] && e[1] == data2[i].sta[i2][0]) || (i2 > 2 && e[1] == data2[i].sta[i2 - 3][0] && e[0] == data2[i].sta[i2][0])));
+                j.t.i1 = "";
+                j.t.isj2 = true;
+                if (i2 - 2 == 0) j.t.i1 = sta.bk.find(e => ((e[0] == data2[i].sta[i2 - 2][0] && e[1] == data2[i].sta[i2][0]) || (e[1] == data2[i].sta[i2 - 2][0] && e[0] == data2[i].sta[i2][0]))) ?? "";
+                if (i2 - 3 == 0 && j.t.i1 == "") j.t.i1 = sta.bk.find(e => ((e[0] == data2[i].sta[i2 - 3][0] && e[1] == data2[i].sta[i2][0]) || (e[1] == data2[i].sta[i2 - 3][0] && e[0] == data2[i].sta[i2][0]))) ?? "";
+                if (i2 == data2[i].sta.length - 1 && j.t.i1 == "") j.t.i1 = sta.bk.find(e => ((e[0] == data2[i].sta[i2 - 2][0] && e[1] == data2[i].sta[i2][0]) || (e[1] == data2[i].sta[i2 - 2][0] && e[0] == data2[i].sta[i2][0]) || (i2 > 2 && e[0] == data2[i].sta[i2 - 3][0] && e[1] == data2[i].sta[i2][0]) || (i2 > 2 && e[1] == data2[i].sta[i2 - 3][0] && e[0] == data2[i].sta[i2][0]))) ?? "";
                 if (Array.isArray(j.t.i1)) {
                     j.t.i2 = [sta.kana[j.t.i1[2]].sta.findIndex(e => e[0] == j.t.i1[0]),sta.kana[j.t.i1[2]].sta.findIndex(e => e[0] == j.t.i1[1])];
                     j.t.i3 = JSON.parse(JSON.stringify(sta.kana[j.t.i1[2]].sta)).slice(j.t.i2[0] + 1,j.t.i2[1]);
                     j.t.i4 = [...new Array(j.t.i3.length)].map((_,ir) => j.t.i3[ir][0]);
-                    if (getIsDuplicate(j.t.d32,j.t.i4).length > 0) {
+                    if (j.t.i1[0] == 610155) j.t.i4.push(610130,610608);
+                    j.t.d33 = [];
+                    if (i > 0 && (data2[i].sta[0][0] == j.t.i1[0] || data2[i].sta[0][0] == j.t.i1[1])) j.t.d33.push(...[...new Array(data2[i - 1].sta.length)].map((_,ir) => data2[i - 1].sta[ir][0]));
+                    if (i < data2.length - 1 && (data2[i].sta.at(-1)[0] == j.t.i1[0] || data2[i].sta.at(-1)[0] == j.t.i1[1])) j.t.d33.push(...[...new Array(data2[i + 1].sta.length)].map((_,ir) => data2[i + 1].sta[ir][0]));
+                    if (getIsDuplicate(j.t.d33,j.t.i4).length > 0) {
                         if (data2[i].sta[0][0] == j.t.i1[0] || data2[i].sta[0][0] == j.t.i1[1]);
                         else j.l.push([(j.t.m) ? j.t.i1[0] : j.t.i1[1]]);
                         j.l.push(data2[i].sta[i2 - 1]);
                         if (i2 == data2[i].sta.length - 1);
                         else j.l.push(data2[i].sta[i2]);
+                        j.t.isj2 = false;
                     }
                 }
             } for (let i3 = 1;i3 < temp.c.t.length;i3++) {
@@ -6016,12 +6037,12 @@ sta.tj = {
     "ヒンカ":440176,
     "ウチホ":431521,
     "チユト2":510517,
-    "ネキシ":421410,
+    "ネキシ":442410,
     "コテン":521410,
     "サクラ":621701,
     "アコウ":611103,
     "クレ":801515,
-    "ウへ":802015,
+    "ウヘ":802015,
     "チクホ":913214,
     "ナカサ2":912028,
 };
