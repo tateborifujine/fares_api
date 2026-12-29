@@ -23,8 +23,7 @@ const perHour = rateLimit({
   }
 });
 //let md = 2027; //バージョン宣言は、ファイルを読み込む前に実行する必要あり。
-globalThis.md = 2027;
-
+import './init.js'; //md = 2027はinit.js内で宣言
 
 import { sta,cr,data,sosho } from './data.js';
 import {tfare,tfaren,tfarew} from "./tfare.js";
