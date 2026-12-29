@@ -5435,83 +5435,100 @@ url.f.cre = () => {
     yano.m = (document.getElementById("yano").checked) ? true : false;
 };
 exp.keiyu = (v,ha) => { //簡易自動印字生成
-    if (v == undefined && data2.length == 0) return [];//未入力の時を弾く
-    if (v == undefined) temp.i52 = analy.cre();
-    else temp.i52 = v;
-    ha = ha ?? 0;
-    temp.i51 = [];
-    for (let i = 0;i < temp.i52.length;i++) {
-        //cosole.log(JSON.parse(JSON.stringify(temp.i52)),JSON.parse(JSON.stringify(temp.i51)));
-        temp.i52[i] = temp.i52[i].toString();
-        if (temp.i52[i] == "京橋") {
-            temp.i51.push(temp.i52[i]);
-            continue;
-        } else if (ha == 1 && sta.exlist?.[temp.i52[i]] != void 0) {
-            temp.i51.push(sta.exlist?.[temp.i52[i]]);
-            continue;
-        }
-        if (temp.i52[i].typec() == 1) {
-            //if (sta.tkana[temp.i52[i]].name.split('線')[1] == sta.tkana[temp.i52[i]].sta[0][1])
-            try {
-                if (sta.tkana[sta.tkana[temp.i52[i]].pair].none == sta.tkana[temp.i52[i]].sta[0][0]) temp.i51.push(sta.tkana[temp.i52[i]].sta[1][1]);
-                else temp.i51.push(sta.tkana[temp.i52[i]].sta[sta.tkana[temp.i52[i]].sta.length - 2][1]);
-            } catch (e) {
-                continue;
-            }
-        } else if (temp.i52[i].typec() == 2) {
-            temp.i53 = [sta.skana[sta.skana2[temp.i52[i]].code].name3,sta.skana[sta.skana2[temp.i52[i]].code].sta.find((e) => e[0] == sta.skana2[temp.i52[i]].sta2)[1]];
-            if ((i == 0 || temp.i52[i - 1].typec() == 2) && !(temp.i52.length - 1 > i && temp.i52[i + 1].typec() == 2)) temp.i51.push(temp.i53[0],temp.i53[1]);
-            else if (temp.i52.length - 1 > i && temp.i52[i - 1].typec() == 2 && temp.i52[i + 1].typec() == 2) temp.i51.push(temp.i53[1]);
-            else if (temp.i52.length - 1 == i || temp.i52[i + 1].typec() == 2) temp.i51.push(temp.i53[1],temp.i53[0]);
-        } else if (temp.i52[i].typec() == 0) {
-            if (temp.i52[i].types() == 2) {
-                if (temp.i52[i].charAt(4) == 'B') temp.i52[i] = temp.i52[i].substring(0,4);
-                if (i > 0 && temp.i52[i - 1].typec() == 0) {
+            if (v == undefined && data2.length == 0) return [];//未入力の時を弾く
+            if (v == undefined) temp.i52 = analy.cre();
+            else temp.i52 = v;
+            ha = ha ?? 0;
+            temp.i51 = [];
+            for (let i = 0;i < temp.i52.length;i++) {
+                //cosole.log(JSON.parse(JSON.stringify(temp.i52)),JSON.parse(JSON.stringify(temp.i51)));
+                temp.i52[i] = temp.i52[i].toString();
+                //console.log(temp.i52[i])
+                if (temp.i52[i] == "京橋") {
+                    temp.i51.push(temp.i52[i]);
+                    continue;
+                } else if (ha == 1 && sta.exlist?.[temp.i52[i]] != void 0) {
+                    temp.i51.push(sta.exlist?.[temp.i52[i]]);
+                    continue;
+                }
+                //console.log(temp.i52[i]);
+                if (temp.i52[i].typec() == 1) {
+                    //if (sta.tkana[temp.i52[i]].name.split('線')[1] == sta.tkana[temp.i52[i]].sta[0][1])
                     try {
-                        temp.i51.push(sta.kana[temp.i52[i - 1]].sta.find((e) => e[2] == temp.i52[i])[1]);
+                        if (sta.tkana[sta.tkana[temp.i52[i]].pair].none == sta.tkana[temp.i52[i]].sta[0][0]) temp.i51.push(sta.tkana[temp.i52[i]].sta[1][1]);
+                        else temp.i51.push(sta.tkana[temp.i52[i]].sta[sta.tkana[temp.i52[i]].sta.length - 2][1]);
                     } catch (e) {
-                        if (temp.i52[i - 1] == "ホクリ" && i < temp.i52.length - 1) temp.i51.push("東海", sta.kana[temp.i52[i + 1]].sta.find((e) => e[2] == temp.i52[i])[1])
+                        continue;
                     }
-                } else if (temp.i52.length - 1 > i && temp.i52[i + 1].toString().typec() == 0) temp.i51.push(sta.kana[temp.i52[i + 1]].sta.find((e) => e[2] == temp.i52[i])[1]);
-            } else {
-                //console.log(1145149191810,i);
-                if (temp.i52[i] == "ヨサン2" || temp.i52[i] == "ヨサン3");
-                else if (temp.i52[i] == "ウチコ") temp.i51.push("内子線");
-                else if (temp.i52[i] == "オサヒ2") {
-                    if (i > 1 && temp.i52[i - 2] == "オサヒ" && temp.i52[i - 1] == "カタマ") {
-                        temp.i51.pop();
-                        temp.i52[i] = "オサヒ";
-                    } else if (i < temp.i52.length - 2 && temp.i52[i + 2] == "オサヒ" && temp.i52[i + 1] == "カタマ") i++;
-                    else temp.i51.push("おおさか東");
-                } else temp.i51.push(sta.kana[temp.i52[i]].name3);
+                } else if (temp.i52[i].typec() == 2) {
+                    //console.log(JSON.stringify(temp.i52)); 
+                    temp.i53 = [sta.skana[sta.skana2[temp.i52[i]].code].name3,sta.skana[sta.skana2[temp.i52[i]].code].sta.find((e) => e[0] == sta.skana2[temp.i52[i]].sta2) ?? ""];
+                    if (Array.isArray(temp.i53[1][3]) && temp.i53[1][3][0].toString().typec() != 2) {
+                        temp.i53[1] = sta.kana[temp.i53[1][3][0]].sta.find(e => e[0] == sta.skana2[temp.i52[i]].sta)[1];
+                    } else temp.i53[1] = temp.i53[1]?.[1];
+                    if ((i == 0 || temp.i52[i - 1].typec() == 2) && !(temp.i52.length - 1 > i && temp.i52[i + 1].typec() == 2)) {
+                        if (i == temp.i52.length - 1 && i > 0 && temp.i52[i- 1].typec() == 2) temp.i51.push(temp.i53[0]);
+                        else temp.i51.push(temp.i53[0],temp.i53[1]);
+                    }
+                    else if (i > 0 && temp.i52.length - 1 > i && temp.i52[i - 1].typec() == 2 && temp.i52[i + 1].typec() == 2) temp.i51.push(temp.i53[1]);
+                    else if (temp.i52.length - 1 == i || temp.i52[i + 1].typec() == 2) {
+                        if (i == 0) temp.i51.push(temp.i53[0]);
+                        else temp.i51.push(temp.i53[1],temp.i53[0]);
+                    }
+                    //console.log(...temp.i52);
+                    if (temp.i52.length == 1 && temp.i51.length > 0) temp.i51.pop();//社線単独の場合に、接続駅を削除
+                } else if (temp.i52[i].typec() == 0) {
+                    if (temp.i52[i].types() == 2) {
+                        if (temp.i52[i].charAt(4) == 'B') temp.i52[i] = temp.i52[i].substring(0,4);
+                        if (i > 0 && temp.i52[i - 1].typec() == 0) {
+                            try {
+                                temp.i51.push(sta.kana[temp.i52[i - 1]].sta.find((e) => e[2] == temp.i52[i])[1]);
+                            } catch (e) {
+                                if (temp.i52[i - 1] == "ホクリ" && i < temp.i52.length - 1) temp.i51.push("東海", sta.kana[temp.i52[i + 1]].sta.find((e) => e[2] == temp.i52[i])[1])
+                            }
+                        } else if (temp.i52.length - 1 > i && temp.i52[i + 1].toString().typec() == 0) temp.i51.push(sta.kana[temp.i52[i + 1]].sta.find((e) => e[2] == temp.i52[i])[1]);
+                    } else {
+                        //console.log(1145149191810,i);
+                        if (temp.i52[i] == "ヨサン2" || temp.i52[i] == "ヨサン3");
+                        else if (temp.i52[i] == "ウチコ") temp.i51.push("内子線");
+                        else if (temp.i52[i] == "オサヒ2") {
+                            if (i > 1 && temp.i52[i - 2] == "オサヒ" && temp.i52[i - 1] == "カタマ") {
+                                temp.i51.pop();
+                                temp.i52[i] = "オサヒ";
+                            } else if (i < temp.i52.length - 2 && temp.i52[i + 2] == "オサヒ" && temp.i52[i + 1] == "カタマ") i++;
+                            else {
+                                temp.i51.push("おおさか東");
+                                if (temp.i52.length - 1 >= i + 1 && temp.i52[i + 1] == "オサシオB") temp.i51.push("新大阪");
+                            }
+                        } else temp.i51.push(sta.kana[temp.i52[i]].name3);
+                    }
+                }
+            } temp.i52 = [];
+            for (let i = 1; i < temp.i51.length; i++) { //ここらで重複する印字を消去
+                if (temp.i51[i - 1] == "" || temp.i51[i - 1] == void 0) continue;
+                else if (temp.i51[i - 1] != temp.i51[i]) temp.i52.push(temp.i51[i - 1]);
+                else if (/^成田線$|^香椎線$|^函館線$/.test(temp.i51[i - 1])) temp.i52.push(temp.i51[i - 1]);
+            } if ((temp.i52[temp.i52.length - 1] != temp.i51[temp.i51.length - 1] || /^成田線$|^香椎線$|^函館線$/.test(temp.i51.at(-1))) && temp.i51.at(-1) != "") temp.i52.push(temp.i51[temp.i51.length - 1]);
+            temp.i52 = `-${temp.i52.join("-")}-`;
+            for (let i = 0;i < exp.sk.length; i++) {
+                temp.i61 = new RegExp(exp.sk[i][1],'g');/*.replaceAll('(','\\(').replaceAll(')','\\)')*/
+                temp.i52 = temp.i52.replaceAll(temp.i61,exp.sk[i][0]);
+            } if ("c" in temp && "t" in temp.c) { 
+                for (let i = 0;i < exp.sk2.length; i++) {
+                    if (temp.c.tt[exp.sk2[i][2]] == false) continue; 
+                    temp.i61 = new RegExp(exp.sk2[i][1],'g');/*.replaceAll('(','\\(').replaceAll(')','\\)')*/
+                    temp.i52 = temp.i52.replaceAll(temp.i61,exp.sk2[i][0]);
+                } for (let i = 0;i < exp.sk3.length;i++) {
+                    if (temp.c.t2[exp.sk3[i][2]] == false) continue;
+                    temp.i61 = new RegExp(exp.sk3[i][1],'g');/*.replaceAll('(','\\(').replaceAll(')','\\)')*/
+                    temp.i52 = temp.i52.replaceAll(temp.i61,exp.sk3[i][0]);
+                }
             }
-        }
-    } temp.i52 = [];
-    for (let i = 1; i < temp.i51.length; i++) { //ここらで重複する印字を消去
-        if (temp.i51[i - 1] == "") continue;
-        else if (temp.i51[i - 1] != temp.i51[i]) temp.i52.push(temp.i51[i - 1]);
-        else if (/^成田線$|^香椎線$|^函館線$/.test(temp.i51[i - 1])) temp.i52.push(temp.i51[i - 1]);
-    } if ((temp.i52[temp.i52.length - 1] != temp.i51[temp.i51.length - 1] || /^成田線$|^香椎線$|^函館線$/.test(temp.i51.at(-1))) && temp.i51.at(-1) != "") temp.i52.push(temp.i51[temp.i51.length - 1]);
-    temp.i52 = `-${temp.i52.join("-")}-`;
-    for (let i = 0;i < exp.sk.length; i++) {
-        temp.i61 = new RegExp(exp.sk[i][1],'g');/*.replaceAll('(','\\(').replaceAll(')','\\)')*/
-        temp.i52 = temp.i52.replaceAll(temp.i61,exp.sk[i][0]);
-    } if ("c" in temp && "t" in temp.c) { 
-        for (let i = 0;i < exp.sk2.length; i++) {
-            if (temp.c.t[exp.sk2[i][2]][9] == false) continue; 
-            temp.i61 = new RegExp(exp.sk2[i][1],'g');/*.replaceAll('(','\\(').replaceAll(')','\\)')*/
-            temp.i52 = temp.i52.replaceAll(temp.i61,exp.sk2[i][0]);
-        } for (let i = 0;i < exp.sk3.length;i++) {
-            if (temp.c.t2[exp.sk3[i][2]] == false) continue;
-            temp.i61 = new RegExp(exp.sk3[i][1],'g');/*.replaceAll('(','\\(').replaceAll(')','\\)')*/
-            temp.i52 = temp.i52.replaceAll(temp.i61,exp.sk3[i][0]);
-        }
-    }
-    temp.i52 = temp.i52.split("-");
-    temp.i52.shift();
-    temp.i52.pop();
-    return temp.i52;
-};exp.keiyu_hyoji = () => {
+            temp.i52 = temp.i52.split("-");
+            temp.i52.shift();
+            temp.i52.pop();
+            return temp.i52;
+        };exp.keiyu_hyoji = () => {
     temp.i52 = exp.keiyu();
     document.getElementById("keiyumoji_text").value = temp.i52.join('・');
     document.getElementsByClassName("keiyumoji")[0].innerHTML = temp.i52.join('').length;
