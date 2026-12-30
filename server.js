@@ -1731,7 +1731,7 @@ function calc (m) {
                 sh70:{ut:-1,ts:-1,keiyo:-1,sn:-1},
                 sh69:{hinka:-1,kure:-1,osa:-1,osai:-1,oku:-1},
                 tokk:-1,//大阪電車特定区間をちょっとでも通る場合の10円加算用キーらしいゾ
-                rptype:((/^8$|^1[0123]$/.test(ptype)) ? 1 : 0),
+                rptype:((/^1$|^8$|^1[0123]$/.test(ptype)) ? 1 : 0),
                 rptype2:-1,
                 cptype:-1,
     };
