@@ -88,6 +88,9 @@ let doument = {};
 app.get('/f', (req, res) => {
     //analy.f("奥新川","笈川","センサ-トウホ-ハンサ",1);
     try { 
+        if (!req.query.fst || !req.query.fin) {
+            return res.status(400).json({error: "発駅または着駅を設定してください。",time: new Date().toISOString()});
+        }
         sets.dst = true;
         sets.k160 = false;
         sets.k16032 = true;
