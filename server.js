@@ -938,7 +938,7 @@ let k114 = { r: 0, t: {}, f: {}, ok: true ,t2:{tf:true},ok2:true}; //ok2はマ�
 let ptmap3 = ["大人","小児","学割","JR東日本株優4割引","JR東海株優2割引","JR東海株優1割引","JR西日本株優5割引","障害者割引","[小]障害者割引","[小]東株優4割引","[小]海株優2割引","[小]海株優1割引","[小]西株優5割引","団体"];
 let ptmap4 = ["大人","小児","学割","JR東日本株主優待割引","JR東海株主優待（２割引）","JR東海株主優待（１割引）","JR西日本株主優待割引","障害者割引","障害者割引（小児）","団体","JR東日本株主優待割引（小児）","JR東海株主優待（２割引／小児）","JR東海株主優待（１割引／小児）","JR西日本株主優待割引（小児）"];
 let ptmapc = [...ptmap4,...new Array(10).fill("")];
-[ptmapc[20],ptmapc[22]] = ["鉄社学割","社学割"];
+[ptmapc[20],ptmapc[22]] = ["社学割","鉄社学割"];
 let ekabusha = ["2200","2501","2504","3711","4559","4687","4690","5566","5570","5572"];
 let toku2 = new Array(3);
 toku2[0] = {
@@ -2083,6 +2083,26 @@ function calc (m) {
                         } else {
                             temp.dup = true;
                             info.add(0,"小田急線に通過連絡運輸の設定はありません。");
+                        }
+                    } else if (data2[i].line == "9508") { //福岡市高
+                        temp.c.fktk = {
+                            h:[/^855111[2-7]$/.test(data2[i].sta[0][0]),/^855111[2-7]$/.test(data2[i].sta.at(-1)[0])],
+                            n:[/^85511(2[0-9]|3[0-9])$/.test(data2[i].sta[0][0]),/^85511(2[0-9]|3[0-9])$/.test(data2[i].sta.at(-1)[0])],
+                        }; if ((temp.c.fktk.h[0] && temp.c.fktk.h[1]) || (temp.c.fktk.n[0] && temp.c.fktk.n[1])) temp.i91 = Math.abs(data2[i].sta[0][4] - data2[i].sta.at(-1)[4]);
+                        else if ((temp.c.fktk.h[0] && temp.c.fktk.n[1]) || (temp.c.fktk.n[0] && temp.c.fktk.h[1])) temp.i91 = Math.abs(data2[i].sta[0][4] + data2[i].sta.at(-1)[4] + 1.7);
+                        else if (temp.c.fktk.h[0]) temp.i91 = Math.abs(data2[i].sta[0][4] + Math.abs(data2[i].sta.at(-1)[4] - 8.1));
+                        else if (temp.c.fktk.h[1]) temp.i91 = Math.abs(data2[i].sta.at(-1)[4] + Math.abs(data2[i].sta[0][4] - 8.1));
+                        else if (temp.c.fktk.n[0]) temp.i91 = Math.abs(data2[i].sta[0][4] + Math.abs(data2[i].sta.at(-1)[4] - 9.8));
+                        else if (temp.c.fktk.n[1]) temp.i91 = Math.abs(data2[i].sta.at(-1)[4] + Math.abs(data2[i].sta[0][4] - 9.8));
+                        else temp.i91 = Math.abs(data2[i].sta[0][4] - data2[i].sta.at(-1)[4]);
+                        temp.i91 = customround(temp.i91);
+                        temp.i9 = Math.ceil(customround(temp.i91));
+                        temp.c.skiro.push([temp.i91,data.s["9508"].find(e => e[0] <= temp.i9 && temp.i9 <= e[1])[2],data2[i].line]);
+                        if (data2.length > 1 && (i == 0 || i == data2.length - 1)) {
+                            if (data2[i].sta[(i == 0) ? (data2[i].sta.length - 1) : 0][0] == 8551101) {
+                                 info.add(0,"福岡市高博多接続は通過連絡運輸限定です.");
+                                 temp.dup = true;
+                            }
                         }
                     } else if (data2[i].line == "6540") { //近鉄天王寺接続、柏原接続
                         temp.c.kin = {
@@ -3791,24 +3811,28 @@ if (temp.c.city[1][0][0] !== 7 && temp.c.city[1][0][0] != undefined) {
                     }
                     if (/[6]/.test(temp.i5)) temp.res += f.fare.kasan(temp.c.kiro[6][0] + temp.c.kiro[6][2],6);
                 }
-            } if (temp.c.flag[6]) { //JR東日本線BRTを含むなら
-        if ((data2[0].line == "2200" || data2[data2.length - 1].line == "2200") == false || data2.length == 1);//通過連絡運輸の場合とBRT線単独の場合乗継割引非適用
-        else {
-            temp.res -= 100;
-            for (let i = 0;i < data3.length;i++) {
-                //苦竹、小鶴新田、長町、北仙台、鳴子温泉、白石蔵王、水沢江刺、山ノ目
-                if (/231604|231630|231034|231501|231313|231083|211081|211006/.test(data3[i][0])) {
-                    temp.res += 100;
-                    break;
-                } else if (i !== 0){
-                    if ((data3[i][0] == 211104 && data3[i - 1][0] == 211005) || (data3[i - 1][0] == 211104 && data3[i][0] == 211005) || (data3[i][0] == 231035 && data3[i - 1][0] == 231304) || (data3[i - 1][0] == 231035 && data3[i][0] == 231304) || (data3[i][0] == 231084 && data3[i - 1][0] == 211005) || (data3[i - 1][0] == 231084 && data3[i][0] == 211005)) {
-                        temp.res += 100;
-                        break;
+            } temp.srw = [0,0];
+            if (temp.c.flag[6]) { //JR東日本線BRTを含むなら
+                if ((data2[0].line == "2200" || data2[data2.length - 1].line == "2200") == false || data2.length == 1);//通過連絡運輸の場合とBRT線単独の場合乗継割引非適用
+                else {
+                    let eastbrtwr = true;
+                    for (let i = 0;i < data3.length;i++) {
+                        //苦竹、小鶴新田、長町、北仙台、鳴子温泉、白石蔵王、水沢江刺、山ノ目
+                        if (/231604|231630|231034|231501|231313|231083|211081|211006/.test(data3[i][0])) {
+                            temp.res += 100;
+                            break;
+                        } else if (i !== 0){
+                            if ((data3[i][0] == 211104 && data3[i - 1][0] == 211005) || (data3[i - 1][0] == 211104 && data3[i][0] == 211005) || (data3[i][0] == 231035 && data3[i - 1][0] == 231304) || (data3[i - 1][0] == 231035 && data3[i][0] == 231304) || (data3[i][0] == 231084 && data3[i - 1][0] == 211005) || (data3[i - 1][0] == 231084 && data3[i][0] == 211005)) {
+                                eastbrtwr = false;
+                                break;
+                            }
+                        }
+                    } if (eastbrtwr) {
+                        temp.srw = [100,50];
+                        info.add(0,"乗継割引大人100円引");
                     }
                 }
-            }
-        }
-    } else if (temp.c.kiro[0][0] + temp.c.kiro[0][1] < 150) {
+            } else if (temp.c.kiro[0][0] + temp.c.kiro[0][1] < 150) {
                 if (md == 2028 && data2.length == 1 && data2[0].line == "シンカ" && temp.c.kiro[3][0] > 0 && ((temp.c.sf[0][0] == 610116 && temp.c.sf[1][0] == 610609) || (temp.c.sf[1][0] == 610116 && temp.c.sf[0][0] == 610609))) {
                     temp.res = 1710;
                     info.add(0,"西2028賃改後特定運賃適用");
@@ -3860,7 +3884,6 @@ if (temp.c.city[1][0][0] !== 7 && temp.c.city[1][0][0] != undefined) {
         info.add(3,"児島","宇多津",110);
     }
     temp.sres = [0,0]; //[キロ、金額]
-    temp.srw = [0,0];
     if (ptype == 2) temp.i16 = false;
     temp.i12 = 0;
     temp.i23 = [0,0,0,0,0,0,0,0,0,0,0];//["6201の割引","6204の割引","6542の割引（近鉄鶴橋接続）","4551の割引（鹿島神宮接続）","9508","4666","4617","4637","6208","4559","4608"]
@@ -4021,11 +4044,16 @@ temp.i22 = Math.ceil(customround(Math.abs(data2[1].sta[0][4] - data2[1].sta[data
         }
     } temp.c.skiro2 = (temp.c.skiro.length > 0) ? [temp.sres[0]] : [];
     [temp.sres4,temp.sres5] = [0,0]; //JRと合算してから割り引く場合
-                for (let i = 0;i < temp.c.skiro.length;i++) {
+    for (let i = 0;i < temp.c.skiro.length;i++) {
+                if (/^4698$/.test(temp.c.skiro[0][2])) {
+                    if (md > 2027) info.add(0,`${sta.skana[temp.c.skiro[0][2]].name}2027/03運賃改定後`);
+                    else info.add(0,`${sta.skana[temp.c.skiro[0][2]].name}2027/03運賃改定前`);
+                }
                 temp.sres[0] += temp.c.skiro[i][0];
                 temp.i25 = temp.i24.indexOf(temp.c.skiro[i][2]);
                 if (temp.i25 != -1) temp.c.skiro[i][1] -= temp.i23[temp.i25]; //temp.i23は乗継割引関連
-                if (ptype == 1 && temp.c.skiro[i][2] == "2200") temp.sres[1] += Math.floor(temp.c.skiro[i][1] / 20) * 10;
+                if (/^1$|^1[123]$/.test(ptype) && temp.c.skiro[i][2] == "2200") temp.sres[1] += Math.floor(temp.c.skiro[i][1] / 20) * 10;
+                else if (md > 2027 && /^1$|^1[0-3]$/.test(ptype) && temp.c.skiro[i][2] == "4698") temp.sres[1] += 50; //伊豆箱根鉄道駿豆線の小児運賃は、50円均一
                 else if (ptype == 10 && temp.c.skiro[i][2] == "2200") {
                     temp.sres[1] += Math.floor((Math.floor(temp.c.skiro[i][1] / 20) * 10) * 0.6 / 10) * 10;
                     temp.i12 = Math.floor(temp.c.skiro[i][1] / 20) * 10 - Math.floor((Math.floor(temp.c.skiro[i][1] / 20) * 10) * 0.6 / 10) * 10;
@@ -4057,7 +4085,7 @@ temp.i22 = Math.ceil(customround(Math.abs(data2[1].sta[0][4] - data2[1].sta[data
                 } else if (ptype == 2 && customround(temp.c.skiro[i][0]) > 100 && !/^9620$|^2521$/.test(temp.c.skiro[i][2])) {
                     temp.sres[1] += Math.ceil(temp.c.skiro[i][1] * 0.8 / 10) * 10;
                     temp.c.rptype2 = 2;
-                } else if (ptype == 3 && temp.c.skiro[i][2] == "2200") {
+                } else if (/^3$/.test(ptype) && temp.c.skiro[i][2] == "2200") {
                     temp.sres[1] += Math.floor(temp.c.skiro[i][1] * 0.6 / 10) * 10;
                     temp.i12 = temp.c.skiro[i][1] - Math.floor(temp.c.skiro[i][1] * 0.6 / 10) * 10;
                 } else if (ptype == 7 && temp.sres3 > 100) { //障害者割引(大人)の場合
@@ -4073,11 +4101,11 @@ temp.i22 = Math.ceil(customround(Math.abs(data2[1].sta[0][4] - data2[1].sta[data
                     if (data2[0].line == "6185" && temp.sres[1] < 210) temp.sres[1] = 210;
                     info.add(0,"社線単独/障割適用");
                     temp.c.rptype = 7;
-                }
-                else if (ptype == 8) { //障害者割引(小児)の場合
+                } else if (ptype == 8) { //障害者割引(小児)の場合
                     temp.c.rptype = 8;
                     if (temp.sres3 > 100) {
                         if (temp.c.skiro[i][2] == "6201") temp.sres[1] += Math.floor(Math.floor(temp.c.skiro[i][1] / 20) * 10/ 20) * 10;//IRいしかわ鉄道の場合、端数切り捨て
+                        else if (md > 2027 && temp.c.skiro[i][2] == "4698") temp.sres[1] += 30; //伊豆箱根鉄道駿豆線の小児運賃は、50円均一なので、小児障割は30円？
                         else temp.sres[1] += Math.round(Math.round(temp.c.skiro[i][1] / 20) * 10 / 20) * 10;//それ以外の場合、端数切り上げ
                     } else {
                         if (temp.c.skiro[i][2] == "6067") {
@@ -4090,16 +4118,17 @@ temp.i22 = Math.ceil(customround(Math.abs(data2[1].sta[0][4] - data2[1].sta[data
                             if (data2[0].line == "6185" && temp.sres[1] < 210) temp.sres[1] = 110;
                             info.add(0,"社線単独/小児障割適用");
                         } else {
-                            temp.sres[1] += Math.round(temp.c.skiro[i][1] / 20) * 10;
+                            if (md > 2027 && temp.c.skiro[i][2] == "4698") temp.sres[1] += 50; //伊豆箱根鉄道駿豆線の小児運賃は、50円均一
+                            else temp.sres[1] += Math.round(temp.c.skiro[i][1] / 20) * 10;
                             temp.c.rptype = 1;
                         }
                     }
                 } else temp.sres[1] += temp.c.skiro[i][1];
                 temp.c.skiro2.splice(temp.c.skiro2.length - 1,1,temp.sres[1] - temp.c.skiro2.at(-1),temp.sres[1]);
             } if (temp.c.skiro2.length > 1) temp.c.skiro2.pop();
-    if (temp.sres5 > 0) temp.sres[1] -= temp.sres5;
-    if (temp.srw[0] > 0) temp.sres[1] -= (/^1$|^10$|^11$|^12$|^13$/.test(ptype)) ? temp.srw[1] : temp.srw[0];
-    if (ptype == 2 && (customround(temp.c.kiro[0][0] + temp.c.kiro[0][1]) > 100 || temp.i16)) {
+            if (temp.srw[0] > 0) temp.sres[1] -= (/^1$|^8$|^10$|^11$|^12$|^13$/.test(ptype)) ? temp.srw[1] : temp.srw[0];
+            if (temp.sres5 > 0) temp.sres[1] -= temp.sres5;
+            if (ptype == 2 && (customround(temp.c.kiro[0][0] + temp.c.kiro[0][1]) > 100 || temp.i16)) {
                 temp.res = Math.floor(temp.res * 0.8 / 10) * 10 + temp.sres[1];
                 temp.c.rptype = 2;
             } else if (ptype == 1) temp.res = Math.floor((temp.res + temp.sres4) / 20) * 10 + temp.sres[1];
@@ -4111,7 +4140,7 @@ temp.i22 = Math.ceil(customround(Math.abs(data2[1].sta[0][4] - data2[1].sta[data
                     temp.c.rptype = ptype;
                 } else {
                     info.add(0,"JR東日本以外のJR線に跨がっている等のため株優適用不可");
-                    if (ptype == 10) temp.res = Math.floor(temp.res / 20) * 10 + temp.sres[1] + temp.i12;
+                    if (ptype == 10) temp.res = Math.floor((temp.res + temp.sres4) / 20) * 10 + temp.sres[1];
                     else temp.res += temp.sres[1] + temp.i12;
                 }
             } else if (ptype == 4 || ptype == 11) {
@@ -4123,7 +4152,7 @@ temp.i22 = Math.ceil(customround(Math.abs(data2[1].sta[0][4] - data2[1].sta[data
                 } else {
                     if (temp.c.skiro.length > 0 && !(temp.c.skiro.length == 1 && temp.c.skiro[0][2] == "5557" && isNaN(Number(data2[0].line)) && isNaN(Number(data2[data2.length - 1].line)))) info.add(0,"JR東海の株優で社線を組み込めるのは、伊勢鉄道を通過する場合に限るため、株優適用不可");
                     if (/[12456]/.test(temp.i5)) info.add(0,"JR東海以外のJR線に跨っているため、株優適用不可");
-                    if (ptype == 11) temp.res = Math.floor(temp.res / 20) * 10 + temp.sres[1];
+                    if (ptype == 11) temp.res = Math.floor((temp.res + temp.sres4) / 20) * 10 + temp.sres[1];
                     else temp.res += temp.sres[1];
                 }
             } else if (ptype == 5 || ptype == 12) {
@@ -4136,7 +4165,7 @@ temp.i22 = Math.ceil(customround(Math.abs(data2[1].sta[0][4] - data2[1].sta[data
                     if (temp.c.skiro.length > 0 && !(temp.c.skiro.length == 1 && temp.c.skiro[0][2] == "5557" && isNaN(Number(data2[0].line)) && isNaN(Number(data2[data2.length - 1].line)))) info.add(0,"JR東海の株優で社線を組み込めるのは、伊勢鉄道を通過する場合に限るため、株優適用不可");
                     if (/[12456]/.test(temp.i5)) info.add(0,"JR東海以外のJR線に跨っているため、株優適用不可");
                     //info.add(0,"JR東海以外のJR線に跨がっているため<br>または発着駅が社線の駅であるため株割適用不可");
-                    if (ptype == 12) temp.res = Math.floor(temp.res / 20) * 10 + temp.sres[1];
+                    if (ptype == 12) temp.res = Math.floor((temp.res + temp.sres4) / 20) * 10 + temp.sres[1];
                     else temp.res += temp.sres[1];
                 }
             } else if (ptype == 6 || ptype == 13) {
@@ -4147,7 +4176,7 @@ temp.i22 = Math.ceil(customround(Math.abs(data2[1].sta[0][4] - data2[1].sta[data
                     temp.c.rptype = ptype;
                 } else {
                     info.add(0,"JR西日本以外のJR線に跨がっているため<br>または発着駅が社線の駅であるため株割適用不可");
-                    if (ptype == 13) temp.res = Math.floor(temp.res / 20) * 10 + temp.sres[1];
+                    if (ptype == 13) temp.res = Math.floor((temp.res + temp.sres4) / 20) * 10 + temp.sres[1];
                     else temp.res += temp.sres[1];
                 }
             } else if (ptype == 7 && temp.sres3 > 100) {
@@ -4164,13 +4193,13 @@ temp.i22 = Math.ceil(customround(Math.abs(data2[1].sta[0][4] - data2[1].sta[data
             if (temp.sres5 > 0) temp.sres[1] += temp.sres5;
             if (temp.c.rptype2 == 2) {
                 temp.c.cptype = (temp.c.rptype == 2) ? 22 : 20;
-                info.add(0,`${(temp.c.rptype == 2) ? "鉄社" : "社"}学割適用`);
+                info.add(0,`${ptmapc[temp.c.cptype]}適用`);
             } else {
                 if (temp.c.rptype == 2) info.add(0,"JR線学割2割引適用");
                 else if (temp.c.rptype != ptype && /^[78]$/.test(ptype)) info.add(0,"障割適用不可");
                 temp.c.cptype = temp.c.rptype;
-            }
-    return temp.res;
+            } return temp.res;
+        }
 } function k70 (i,i2) {
     temp.i8 = false;
     temp.i3_2 = temp.i3;
