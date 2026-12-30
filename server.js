@@ -4199,7 +4199,6 @@ temp.i22 = Math.ceil(customround(Math.abs(data2[1].sta[0][4] - data2[1].sta[data
                 else if (temp.c.rptype != ptype && /^[78]$/.test(ptype)) info.add(0,"障割適用不可");
                 temp.c.cptype = temp.c.rptype;
             } return temp.res;
-        }
 } function k70 (i,i2) {
     temp.i8 = false;
     temp.i3_2 = temp.i3;
